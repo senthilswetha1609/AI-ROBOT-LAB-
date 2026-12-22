@@ -12,6 +12,8 @@ const robot = { x: 0, y: 0, width: 58, height: 64, speed: 180 };
 let running = true;
 let lastTime = performance.now();
 let isMoving = false;
+let robotReaction = "idle";
+let reactionUntil = 0;
 
 function constrainRobot(bounds) {
   const minX = 3;
@@ -71,9 +73,12 @@ function draw(time = performance.now()) {
 
   const idleBob = isMoving ? 0 : Math.sin(time / 420) * 2;
   const gait = isMoving ? Math.sin(time / 85) * 4 : 0;
+  const reactionActive = time < reactionUntil;
+  if (!reactionActive && robotReaction !== "idle") robotReaction = "idle";
+  const reactionBounce = reactionActive ? Math.sin(time / 55) * (robotReaction === "correct" ? 3 : 1.5) : 0;
 
   context.save();
-  context.translate(robot.x + robot.width / 2, robot.y + robot.height);
+  context.translate(robot.x + robot.width / 2, robot.y + robot.height - reactionBounce);
 
   context.fillStyle = "rgba(88,232,224,.16)";
   context.beginPath();
@@ -108,7 +113,14 @@ function draw(time = performance.now()) {
   const blinkCycle = time % 4200;
   const blinking = blinkCycle > 3950;
   context.fillStyle = "#14283d";
-  if (blinking) {
+  if (reactionActive && robotReaction === "incorrect") {
+    context.lineWidth = 2.5;
+    context.strokeStyle = "#ff8292";
+    context.beginPath();
+    context.moveTo(-14, -43); context.lineTo(-3, -47);
+    context.moveTo(14, -43); context.lineTo(3, -47);
+    context.stroke();
+  } else if (blinking) {
     context.fillRect(-13, -44, 9, 2);
     context.fillRect(4, -44, 9, 2);
   } else {
@@ -149,6 +161,12 @@ function draw(time = performance.now()) {
   context.quadraticCurveTo(30 + gait * 0.25, -18, 31 + gait * 0.55, -8);
   context.stroke();
 
+  if (reactionActive) {
+    context.fillStyle = robotReaction === "correct" ? "#67e6a6" : "#ff8292";
+    context.font = "bold 9px monospace";
+    context.textAlign = "center";
+    context.fillText(robotReaction === "correct" ? "CORRECT!" : "TRY AGAIN", 0, -82);
+  }
   context.restore();
 }
 
@@ -383,6 +401,7 @@ submitAnswer.addEventListener("click", () => {
     if (selectedTaskAnswers.size === 0) {
       taskFeedback.textContent = "Choose at least one concept before submitting.";
       taskFeedback.className = "error";
+      triggerRobotReaction(false);
       return;
     }
 
@@ -403,9 +422,11 @@ submitAnswer.addEventListener("click", () => {
           ? "Excellent. AI concept challenge complete!"
           : "Correct concepts identified.";
       taskFeedback.className = "success";
+      triggerRobotReaction(true);
     } else {
       taskFeedback.textContent = "Not quite. Review the highlighted concepts.";
       taskFeedback.className = "error";
+      triggerRobotReaction(false);
     }
     submitAnswer.textContent =
       currentTaskIndex === conceptTasks.length - 1 ? "RESTART TASKS" : "NEXT TASK";
@@ -416,6 +437,20 @@ submitAnswer.addEventListener("click", () => {
     currentTaskIndex === conceptTasks.length - 1 ? 0 : currentTaskIndex + 1;
   renderConceptTask();
 });
+
+function triggerRobotReaction(correct) {
+  robotReaction = correct ? "correct" : "incorrect";
+  reactionUntil = performance.now() + 1800;
+  const labRoom = document.getElementById("lab-room");
+  const conceptTask = document.querySelector(".concept-task");
+  labRoom.classList.remove("feedback-success", "feedback-error");
+  conceptTask.classList.remove("feedback-success", "feedback-error");
+  void labRoom.offsetWidth;
+  labRoom.classList.add(correct ? "feedback-success" : "feedback-error");
+  conceptTask.classList.add(correct ? "feedback-success" : "feedback-error");
+  setTimeout(() => labRoom.classList.remove("feedback-success", "feedback-error"), 900);
+  setTimeout(() => conceptTask.classList.remove("feedback-success", "feedback-error"), 650);
+}
 
 renderConceptTask();
 
