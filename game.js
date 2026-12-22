@@ -1,7 +1,5 @@
 "use strict";
 
-const canvas = document.getElementById("game-canvas");
-const context = canvas.getContext("2d");
 const taskOptions = document.getElementById("task-options");
 const taskFeedback = document.getElementById("task-feedback");
 const submitAnswer = document.getElementById("submit-answer");
@@ -357,100 +355,5 @@ document.querySelectorAll(".level-button").forEach((button) => {
   button.addEventListener("click", () => switchLevel(Number(button.dataset.level)));
 });
 
-function resizeCanvas() {
-  const bounds = canvas.getBoundingClientRect();
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.round(bounds.width * ratio);
-  canvas.height = Math.round(bounds.height * ratio);
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-}
-
-function drawRobot(time) {
-  const bounds = canvas.getBoundingClientRect();
-  context.clearRect(0, 0, bounds.width, bounds.height);
-  const active = time < reactionUntil;
-  const bob = running ? Math.sin(time / 420) * 3 : 0;
-  const celebration = reaction === "correct" && active ? Math.sin(time / 70) * 4 : 0;
-  const x = bounds.width * .5;
-  const y = bounds.height * .72 + bob - celebration;
-
-  context.save();
-  context.translate(x, y);
-  context.scale(.58, .58);
-  context.fillStyle = "rgba(99,245,223,.16)";
-  context.beginPath();
-  context.ellipse(0, 85, 62, 16, 0, 0, Math.PI * 2);
-  context.fill();
-
-  context.shadowColor = "#63f5df";
-  context.shadowBlur = 18;
-  context.fillStyle = "#63f5df";
-  context.fillRect(-47, 0, 94, 75);
-  context.shadowBlur = 0;
-  context.fillStyle = "#dffcff";
-  context.beginPath();
-  context.roundRect(-58, -82, 116, 82, 24);
-  context.fill();
-  context.strokeStyle = "#63f5df";
-  context.lineWidth = 4;
-  context.stroke();
-
-  context.fillStyle = "#14283d";
-  context.beginPath();
-  context.arc(-22, -48, 8, 0, Math.PI * 2);
-  context.arc(22, -48, 8, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = reaction === "wrong" && active ? "#ff8292" : "#63f5df";
-  context.beginPath();
-  context.arc(-22, -50, 3, 0, Math.PI * 2);
-  context.arc(22, -50, 3, 0, Math.PI * 2);
-  context.fill();
-
-  context.strokeStyle = "#63f5df";
-  context.lineWidth = 6;
-  context.beginPath();
-  context.moveTo(-47, 18);
-  context.lineTo(-82, 52);
-  context.moveTo(47, 18);
-  context.lineTo(82, 52);
-  context.stroke();
-
-  context.strokeStyle = "#63f5df";
-  context.lineWidth = 5;
-  context.beginPath();
-  context.moveTo(-24, 75);
-  context.lineTo(-24, 94);
-  context.moveTo(24, 75);
-  context.lineTo(24, 94);
-  context.stroke();
-
-  context.strokeStyle = "#63f5df";
-  context.lineWidth = 3;
-  context.beginPath();
-  context.moveTo(0, -82);
-  context.lineTo(0, -104);
-  context.stroke();
-  context.fillStyle = "#b4fff3";
-  context.beginPath();
-  context.arc(0, -108, 7, 0, Math.PI * 2);
-  context.fill();
-
-  if (active) {
-    context.fillStyle = reaction === "correct" ? "#67e6a6" : "#ff8292";
-    context.font = "bold 12px monospace";
-    context.textAlign = "center";
-    context.fillText(reaction === "correct" ? "CORRECT!" : "TRY AGAIN", 0, -130);
-  }
-  context.restore();
-}
-
-function animate(time) {
-  drawRobot(time);
-  requestAnimationFrame(animate);
-}
-
-window.addEventListener("resize", resizeCanvas);
 updateUnlockButtons();
-resizeCanvas();
 switchLevel(1);
-requestAnimationFrame(animate);

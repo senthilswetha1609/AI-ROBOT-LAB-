@@ -190,6 +190,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); o
   border: 1px solid #3a5578;
   background: rgba(8, 15, 31, .96);
   box-shadow: inset 0 0 70px rgba(0,0,0,.55), 0 22px 55px rgba(0,0,0,.34);
+  grid-template-columns: 1fr;
+  place-items: center;
 }
 
 .robot-lab {
@@ -197,7 +199,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); o
   min-height: 650px;
   overflow: hidden;
   border: 0;
-  border-right: 1px solid #3a5578;
   background:
     linear-gradient(rgba(99,245,223,.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(99,245,223,.045) 1px, transparent 1px),
@@ -273,6 +274,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); o
 .robot-name span { color: var(--muted); font-size: .48rem; }
 
 .task-console {
+  width: min(760px, calc(100% - 40px));
+  margin: 28px auto;
   min-height: 650px;
   border: 0;
   background: transparent;
@@ -396,10 +399,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); o
 
 @media (max-width: 1050px) {
   .laboratory-layout { grid-template-columns: 1fr; }
-  .mission-board { gap: 0; }
-  .robot-lab { border-right: 0; border-bottom: 1px solid #3a5578; }
-  .robot-lab { min-height: 540px; }
-  .task-console { min-height: auto; }
+  .mission-board { grid-template-columns: 1fr; }
+  .task-console { width: calc(100% - 28px); min-height: auto; }
   .mission-hud { align-items: flex-start; flex-direction: column; }
   .hud-actions { justify-content: flex-start; }
 }
@@ -411,8 +412,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); o
   .mission-levels { overflow-x: auto; grid-template-columns: repeat(5, 120px); }
   .hud-actions { width: 100%; }
   .hud-score, .hud-timer { flex: 1 1 96px; }
-  .robot-lab { min-height: 430px; }
-  .task-console { padding: 14px; }
+  .mission-board { grid-template-columns: 1fr; }
+  .task-console { width: calc(100% - 20px); margin: 10px auto; padding: 14px; }
   .task-options { grid-template-columns: 1fr; }
   .level-progress { grid-template-columns: 1fr; }
   .task-feedback-row { align-items: stretch; flex-direction: column; }
