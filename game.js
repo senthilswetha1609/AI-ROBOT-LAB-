@@ -314,6 +314,111 @@ stationAction.addEventListener("click", () => {
   }, 140);
 });
 
+const conceptTasks = [
+  {
+    category: "DATA COLLECTION",
+    question: "Which data should be collected for robot navigation?",
+    options: ["Distance sensors", "Robot model name", "Camera images", "Favorite color"],
+    correct: [0, 2],
+  },
+  {
+    category: "MODEL TRAINING",
+    question: "Which concepts help an AI learn navigation patterns?",
+    options: ["Training examples", "Random guessing", "Labels", "Screen wallpaper"],
+    correct: [0, 2],
+  },
+  {
+    category: "TESTING & PREDiction",
+    question: "How should a trained robot system be evaluated?",
+    options: ["Use unseen test data", "Only repeat training data", "Measure accuracy", "Ignore failures"],
+    correct: [0, 2],
+  },
+];
+
+let currentTaskIndex = 0;
+let selectedTaskAnswers = new Set();
+let taskSubmitted = false;
+
+const taskProgress = document.getElementById("task-progress");
+const taskCategory = document.getElementById("task-category");
+const taskQuestion = document.getElementById("task-question");
+const taskOptions = document.getElementById("task-options");
+const taskFeedback = document.getElementById("task-feedback");
+const submitAnswer = document.getElementById("submit-answer");
+
+function renderConceptTask() {
+  const task = conceptTasks[currentTaskIndex];
+  selectedTaskAnswers = new Set();
+  taskSubmitted = false;
+  taskProgress.textContent = `TASK ${currentTaskIndex + 1} / ${conceptTasks.length}`;
+  taskCategory.textContent = task.category;
+  taskQuestion.textContent = task.question;
+  taskFeedback.textContent = "Select all concepts that apply.";
+  taskFeedback.className = "";
+  submitAnswer.textContent = "SUBMIT ANSWER";
+  taskOptions.innerHTML = "";
+
+  task.options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "task-option";
+    button.textContent = option;
+    button.dataset.index = String(index);
+    button.addEventListener("click", () => {
+      if (taskSubmitted) return;
+      if (selectedTaskAnswers.has(index)) {
+        selectedTaskAnswers.delete(index);
+        button.classList.remove("selected");
+      } else {
+        selectedTaskAnswers.add(index);
+        button.classList.add("selected");
+      }
+    });
+    taskOptions.appendChild(button);
+  });
+}
+
+submitAnswer.addEventListener("click", () => {
+  if (!taskSubmitted) {
+    if (selectedTaskAnswers.size === 0) {
+      taskFeedback.textContent = "Choose at least one concept before submitting.";
+      taskFeedback.className = "error";
+      return;
+    }
+
+    const correct = conceptTasks[currentTaskIndex].correct;
+    const isCorrect =
+      selectedTaskAnswers.size === correct.length &&
+      correct.every((answer) => selectedTaskAnswers.has(answer));
+
+    Array.from(taskOptions.children).forEach((option, index) => {
+      if (correct.includes(index)) option.classList.add("correct");
+      else if (selectedTaskAnswers.has(index)) option.classList.add("incorrect");
+    });
+
+    taskSubmitted = true;
+    if (isCorrect) {
+      taskFeedback.textContent =
+        currentTaskIndex === conceptTasks.length - 1
+          ? "Excellent. AI concept challenge complete!"
+          : "Correct concepts identified.";
+      taskFeedback.className = "success";
+    } else {
+      taskFeedback.textContent = "Not quite. Review the highlighted concepts.";
+      taskFeedback.className = "error";
+    }
+    submitAnswer.textContent =
+      currentTaskIndex === conceptTasks.length - 1 ? "RESTART TASKS" : "NEXT TASK";
+    return;
+  }
+
+  currentTaskIndex =
+    currentTaskIndex === conceptTasks.length - 1 ? 0 : currentTaskIndex + 1;
+  renderConceptTask();
+});
+
+renderConceptTask();
+
 requestAnimationFrame(() => {
   resizeCanvas();
   resetRobot();
