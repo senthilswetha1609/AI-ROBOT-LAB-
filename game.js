@@ -1077,6 +1077,10 @@ document.querySelectorAll(".level-button").forEach((button) => {
   });
 });
 
+window.addEventListener("pageshow", () => {
+  setPaused(false);
+});
+
 startLevelTimer(1);
 
 function triggerRobotReaction(correct) {

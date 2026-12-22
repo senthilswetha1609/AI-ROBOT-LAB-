@@ -121,6 +121,17 @@ AI ROBOT LAB/
 3. Open `index.html`.
 4. Select **Open with Live Server**.
 
+### GitHub Pages
+
+1. Push the project repository to GitHub.
+2. Open **Settings > Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**.
+4. Choose the repository branch and `/ (root)` folder.
+5. Save and open the generated GitHub Pages URL.
+
+The project uses relative asset paths and includes `.nojekyll`, so `index.html`
+can be used as the root entry point without a build step.
+
 ## Level Unlocking
 
 Level 1 begins unlocked. Completing a level unlocks the next level. Progress
