@@ -353,12 +353,48 @@ const conceptTasks = [
   },
 ];
 
+const levelTwoTasks = [
+  {
+    category: "DATA QUALITY",
+    question: "Which steps improve a noisy training dataset?",
+    options: ["Remove duplicates", "Keep mislabeled examples", "Normalize features", "Delete validation data"],
+    correct: [0, 2],
+  },
+  {
+    category: "MODEL EVALUATION",
+    question: "Which metrics help evaluate a classifier?",
+    options: ["Precision", "File size only", "Recall", "Random seed value"],
+    correct: [0, 2],
+  },
+  {
+    category: "OVERFITTING",
+    question: "Which actions can reduce overfitting?",
+    options: ["Use regularization", "Memorize every sample", "Use validation data", "Remove all test checks"],
+    correct: [0, 2],
+  },
+  {
+    category: "SENSOR FUSION",
+    question: "How can unreliable sensor readings be handled?",
+    options: ["Combine multiple sensors", "Trust one noisy sensor", "Use calibration", "Ignore timestamps"],
+    correct: [0, 2],
+  },
+  {
+    category: "AI SAFETY",
+    question: "Which practices support responsible AI deployment?",
+    options: ["Test edge cases", "Hide model failures", "Add human oversight", "Use biased unknown data"],
+    correct: [0, 2],
+  },
+];
+
+let activeLevel = 1;
+let conceptTasksActive = conceptTasks;
+
 let currentTaskIndex = 0;
 let selectedTaskAnswers = new Set();
 let taskSubmitted = false;
 let playerScore = 0;
 let levelCorrectAnswers = 0;
-const levelRequiredCorrectAnswers = conceptTasks.length;
+let levelRequiredCorrectAnswers = conceptTasks.length;
 const correctAnswerPoints = 100;
 
 const taskProgress = document.getElementById("task-progress");
@@ -377,6 +413,36 @@ function updateLevelProgress() {
   levelProgressBar.style.width = `${(levelCorrectAnswers / levelRequiredCorrectAnswers) * 100}%`;
 }
 
+function switchLevel(level) {
+  activeLevel = level;
+  conceptTasksActive = level === 1 ? conceptTasks : levelTwoTasks;
+  levelRequiredCorrectAnswers = conceptTasksActive.length;
+  currentTaskIndex = 0;
+  levelCorrectAnswers = 0;
+  taskSubmitted = false;
+  document.querySelectorAll(".level-button").forEach((button) => {
+    button.classList.toggle("active", Number(button.dataset.level) === level);
+  });
+  document.getElementByById("level-2-challenges").hidden = level !== 2;
+
+  const heading = document.querySelector(".concept-task-heading");
+  heading.querySelector("p").textContent =
+    level === 1 ? "LEVEL 1 // EASY AI TRAINING" : "LEVEL 2 // ADVANCED AI TRAINING";
+  heading.querySelector("h3").textContent =
+    level === 1 ? "AI Basics Challenge" : "Advanced AI Systems Challenge";
+  document.querySelector(".level-objective strong").textContent =
+    level === 1 ? "Complete the AI basics tasks" : "Complete advanced tasks and laboratory challenges";
+  ["challenge-sensor", "challenge-data", "challenge-model"].forEach((id) => {
+    const challenge = document.getElementById(id);
+    if (challenge) {
+      challenge.textContent = "◇";
+      challenge.parentElement.classList.remove("complete");
+    }
+  });
+  updateLevelProgress();
+  renderConceptTask();
+}
+
 function updateScore(points) {
   playerScore += points;
   playerScoreElement.textContent = String(playerScore).padStart(3, "0");
@@ -387,10 +453,10 @@ function updateScore(points) {
 }
 
 function renderConceptTask() {
-  const task = conceptTasks[currentTaskIndex];
+  const task = conceptTasksActive[currentTaskIndex];
   selectedTaskAnswers = new Set();
   taskSubmitted = false;
-  taskProgress.textContent = `TASK ${currentTaskIndex + 1} / ${conceptTasks.length}`;
+  taskProgress.textContent = `TASK ${currentTaskIndex + 1} / ${conceptTasksActive.length}`;
   taskCategory.textContent = task.category;
   taskQuestion.textContent = task.question;
   taskFeedback.textContent = "Select all concepts that apply.";
@@ -427,7 +493,7 @@ submitAnswer.addEventListener("click", () => {
       return;
     }
 
-    const correct = conceptTasks[currentTaskIndex].correct;
+    const correct = conceptTasksActive[currentTaskIndex].correct;
     const isCorrect =
       selectedTaskAnswers.size === correct.length &&
       correct.every((answer) => selectedTaskAnswers.has(answer));
@@ -440,7 +506,7 @@ submitAnswer.addEventListener("click", () => {
     taskSubmitted = true;
     if (isCorrect) {
       taskFeedback.textContent =
-        currentTaskIndex === conceptTasks.length - 1
+        currentTaskIndex === conceptTasksActive.length - 1
           ? `Excellent. AI concept challenge complete! +${correctAnswerPoints}`
           : `Correct concepts identified. +${correctAnswerPoints}`;
       taskFeedback.className = "success";
@@ -448,8 +514,17 @@ submitAnswer.addEventListener("click", () => {
       updateScore(correctAnswerPoints);
       levelCorrectAnswers += 1;
       updateLevelProgress();
+      if (activeLevel === 2) {
+        const challengeIds = ["challenge-sensor", "challenge-data", "challenge-model"];
+        const challengeIndex = [0, 2, 4].indexOf(currentTaskIndex);
+        if (challengeIndex >= 0) {
+          const challenge = document.getElementById(challengeIds[challengeIndex]);
+          challenge.textContent = "✓";
+          challenge.parentElement.classList.add("complete");
+        }
+      }
       if (levelCorrectAnswers >= levelRequiredCorrectAnswers) {
-        taskFeedback.textContent = "LEVEL 1 COMPLETE! Easy AI training objectives achieved.";
+        taskFeedback.textContent = `LEVEL ${activeLevel} COMPLETE! ${activeLevel === 1 ? "Easy" : "Advanced"} AI training objectives achieved.`;
         submitAnswer.textContent = "LEVEL COMPLETE";
       }
     } else {
@@ -459,15 +534,19 @@ submitAnswer.addEventListener("click", () => {
     }
     if (levelCorrectAnswers < levelRequiredCorrectAnswers) {
       submitAnswer.textContent =
-        currentTaskIndex === conceptTasks.length - 1 ? "RESTART TASKS" : "NEXT TASK";
+        currentTaskIndex === conceptTasksActive.length - 1 ? "RESTART TASKS" : "NEXT TASK";
     }
     return;
   }
 
   if (levelCorrectAnswers >= levelRequiredCorrectAnswers) return;
   currentTaskIndex =
-    currentTaskIndex === conceptTasks.length - 1 ? 0 : currentTaskIndex + 1;
+    currentTaskIndex === conceptTasksActive.length - 1 ? 0 : currentTaskIndex + 1;
   renderConceptTask();
+});
+
+document.querySelectorAll(".level-button").forEach((button) => {
+  button.addEventListener("click", () => switchLevel(Number(button.dataset.level)));
 });
 
 function triggerRobotReaction(correct) {

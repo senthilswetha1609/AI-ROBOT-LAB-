@@ -336,6 +336,59 @@ button, a { font: inherit; }
   border-bottom: 1px solid var(--line);
 }
 
+.level-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.level-button {
+  height: 36px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: #091020;
+  color: var(--muted);
+  font: 0.58rem monospace;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.level-button.active {
+  background: rgba(88, 232, 224, 0.12);
+  color: var(--cyan-bright);
+  box-shadow: inset 0 -2px 0 var(--cyan);
+}
+
+.laboratory-challenges {
+  display: grid;
+  grid-template-columns: 1.1fr repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 12px 0;
+  padding: 8px;
+  border: 1px solid #3d5072;
+  color: var(--muted);
+  font: 0.54rem monospace;
+}
+
+.laboratory-challenges strong {
+  color: var(--cyan);
+  align-self: center;
+}
+
+.laboratory-challenges span {
+  padding: 5px;
+  border-left: 1px solid var(--line);
+}
+
+.laboratory-challenges i {
+  color: var(--cyan);
+  font-style: normal;
+}
+
+.laboratory-challenges span.complete i {
+  color: #67e6a6;
+}
+
 .concept-task-heading p {
   margin: 0 0 2px;
   color: var(--cyan);
@@ -572,4 +625,5 @@ button, a { font: inherit; }
   .task-options { grid-template-columns: 1fr; }
   .task-feedback-row { align-items: stretch; flex-direction: column; }
   .level-objective { grid-template-columns: 1fr; }
+  .laboratory-challenges { grid-template-columns: 1fr; }
 }
