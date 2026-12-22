@@ -355,6 +355,48 @@ button, a { font: inherit; }
   font: 0.58rem monospace;
 }
 
+.level-objective {
+  display: grid;
+  grid-template-columns: 1fr minmax(180px, 0.7fr);
+  gap: 12px;
+  margin: 10px 12px 0;
+  padding: 9px 10px;
+  border: 1px solid #2a3d5a;
+  background: rgba(88, 232, 224, 0.035);
+}
+
+.level-objective span,
+.level-objective strong {
+  display: block;
+}
+
+.level-objective span {
+  margin-bottom: 3px;
+  color: var(--cyan);
+  font: 0.48rem monospace;
+  letter-spacing: 0.13em;
+}
+
+.level-objective strong {
+  font-size: 0.68rem;
+}
+
+.level-condition i {
+  display: block;
+  height: 3px;
+  margin-top: 5px;
+  background: #1c2b43;
+}
+
+.level-condition i b {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 7px var(--cyan);
+  transition: width 300ms ease;
+}
+
 .task-question-row {
   display: grid;
   grid-template-columns: minmax(180px, 0.65fr) 1fr;
@@ -529,4 +571,5 @@ button, a { font: inherit; }
   .task-question-row { grid-template-columns: 1fr; }
   .task-options { grid-template-columns: 1fr; }
   .task-feedback-row { align-items: stretch; flex-direction: column; }
+  .level-objective { grid-template-columns: 1fr; }
 }

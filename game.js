@@ -334,21 +334,21 @@ stationAction.addEventListener("click", () => {
 
 const conceptTasks = [
   {
-    category: "DATA COLLECTION",
-    question: "Which data should be collected for robot navigation?",
-    options: ["Distance sensors", "Robot model name", "Camera images", "Favorite color"],
+    category: "AI BASICS",
+    question: "What helps an AI learn from examples?",
+    options: ["Training data", "A magic button", "Patterns", "A random guess"],
     correct: [0, 2],
   },
   {
-    category: "MODEL TRAINING",
-    question: "Which concepts help an AI learn navigation patterns?",
-    options: ["Training examples", "Random guessing", "Labels", "Screen wallpaper"],
+    category: "DATA",
+    question: "Which item is useful data for recognizing a cat?",
+    options: ["A cat photo", "A song lyric", "A cat name", "A random number"],
     correct: [0, 2],
   },
   {
-    category: "TESTING & PREDiction",
-    question: "How should a trained robot system be evaluated?",
-    options: ["Use unseen test data", "Only repeat training data", "Measure accuracy", "Ignore failures"],
+    category: "AI USE",
+    question: "Which tasks can a simple AI help with?",
+    options: ["Sorting objects", "Breaking every rule", "Finding a picture", "Changing gravity"],
     correct: [0, 2],
   },
 ];
@@ -357,6 +357,8 @@ let currentTaskIndex = 0;
 let selectedTaskAnswers = new Set();
 let taskSubmitted = false;
 let playerScore = 0;
+let levelCorrectAnswers = 0;
+const levelRequiredCorrectAnswers = conceptTasks.length;
 const correctAnswerPoints = 100;
 
 const taskProgress = document.getElementById("task-progress");
@@ -367,6 +369,13 @@ const taskFeedback = document.getElementById("task-feedback");
 const submitAnswer = document.getElementById("submit-answer");
 const playerScoreElement = document.getElementById("player-score");
 const hudScore = document.querySelector(".hud-score");
+const levelProgress = document.getElementById("level-progress");
+const levelProgressBar = document.getElementById("level-progress-bar");
+
+function updateLevelProgress() {
+  levelProgress.textContent = `${levelCorrectAnswers} / ${levelRequiredCorrectAnswers} correct`;
+  levelProgressBar.style.width = `${(levelCorrectAnswers / levelRequiredCorrectAnswers) * 100}%`;
+}
 
 function updateScore(points) {
   playerScore += points;
@@ -437,16 +446,25 @@ submitAnswer.addEventListener("click", () => {
       taskFeedback.className = "success";
       triggerRobotReaction(true);
       updateScore(correctAnswerPoints);
+      levelCorrectAnswers += 1;
+      updateLevelProgress();
+      if (levelCorrectAnswers >= levelRequiredCorrectAnswers) {
+        taskFeedback.textContent = "LEVEL 1 COMPLETE! Easy AI training objectives achieved.";
+        submitAnswer.textContent = "LEVEL COMPLETE";
+      }
     } else {
       taskFeedback.textContent = "Not quite. Review the highlighted concepts.";
       taskFeedback.className = "error";
       triggerRobotReaction(false);
     }
-    submitAnswer.textContent =
-      currentTaskIndex === conceptTasks.length - 1 ? "RESTART TASKS" : "NEXT TASK";
+    if (levelCorrectAnswers < levelRequiredCorrectAnswers) {
+      submitAnswer.textContent =
+        currentTaskIndex === conceptTasks.length - 1 ? "RESTART TASKS" : "NEXT TASK";
+    }
     return;
   }
 
+  if (levelCorrectAnswers >= levelRequiredCorrectAnswers) return;
   currentTaskIndex =
     currentTaskIndex === conceptTasks.length - 1 ? 0 : currentTaskIndex + 1;
   renderConceptTask();
@@ -467,6 +485,7 @@ function triggerRobotReaction(correct) {
 }
 
 renderConceptTask();
+updateLevelProgress();
 
 requestAnimationFrame(() => {
   resizeCanvas();
