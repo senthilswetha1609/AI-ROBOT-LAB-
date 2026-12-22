@@ -338,7 +338,7 @@ button, a { font: inherit; }
 
 .level-selector {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-bottom: 1px solid var(--line);
 }
 
@@ -396,6 +396,15 @@ button, a { font: inherit; }
 
 .level-3-challenges strong {
   color: #d69cff;
+}
+
+.level-4-challenges {
+  border-color: #bc4a75;
+  background: rgba(188, 74, 117, 0.09);
+}
+
+.level-4-challenges strong {
+  color: #ff93bb;
 }
 
 .concept-task-heading p {
