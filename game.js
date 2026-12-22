@@ -713,6 +713,10 @@ const completionMessage = document.getElementById("completion-message");
 const completionScore = document.getElementById("completion-score");
 const completionNext = document.getElementById("completion-next");
 const completionStay = document.getElementById("completion-stay");
+const gameOverOverlay = document.getElementById("game-over-overlay");
+const gameOverScore = document.getElementById("game-over-score");
+const retryLevelButton = document.getElementById("retry-level");
+const backToMenuButton = document.getElementById("back-to-menu");
 
 const levelDurations = { 1: 180, 2: 150, 3: 120, 4: 100, 5: 90 };
 let remainingSeconds = levelDurations[1];
@@ -743,7 +747,21 @@ function endTimedAttempt() {
   submitAnswer.disabled = true;
   taskOptions.querySelectorAll("button").forEach((option) => { option.disabled = true; });
   triggerRobotReaction(false);
+  running = false;
+  gameOverScore.textContent = String(playerScore).padStart(3, "0");
+  setTimeout(() => { gameOverOverlay.hidden = false; }, 350);
 }
+
+retryLevelButton.addEventListener("click", () => {
+  gameOverOverlay.hidden = true;
+  running = true;
+  sessionStatus.textContent = "ACTIVE";
+  switchLevel(activeLevel);
+});
+
+backToMenuButton.addEventListener("click", () => {
+  window.location.href = "index.html";
+});
 
 function showLevelCompletion() {
   const finalLevel = activeLevel === 5;

@@ -178,6 +178,38 @@ button, a { font: inherit; }
   box-shadow: 0 0 28px rgba(255, 179, 92, 0.42), inset 0 0 18px rgba(255, 179, 92, 0.16);
 }
 
+.game-over-card {
+  border-color: #ff8292;
+  box-shadow: 0 0 60px rgba(255, 130, 146, 0.22), 0 28px 90px rgba(0, 0, 0, 0.72);
+}
+
+.game-over-card::before,
+.game-over-card::after {
+  background: #ff8292;
+  box-shadow: 0 0 12px #ff8292;
+}
+
+.game-over-card .completion-emblem {
+  border-color: #ff8292;
+  color: #ffc1c8;
+  box-shadow: 0 0 24px rgba(255, 130, 146, 0.38), inset 0 0 18px rgba(255, 130, 146, 0.16);
+}
+
+.game-over-card #game-over-kicker {
+  color: #ff9aa5;
+}
+
+.game-over-card .completion-score strong {
+  color: #ffc1c8;
+  text-shadow: 0 0 12px rgba(255, 130, 146, 0.7);
+}
+
+.game-over-card .completion-actions button:first-child {
+  border-color: #ff8292;
+  background: #ff8292;
+  color: #241016;
+}
+
 @keyframes completion-in {
   from { opacity: 0; transform: translateY(24px) scale(.94); }
   to { opacity: 1; transform: translateY(0) scale(1); }

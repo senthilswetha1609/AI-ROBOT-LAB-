@@ -33,6 +33,23 @@
         </section>
       </div>
 
+      <div id="game-over-overlay" class="completion-overlay game-over-overlay" hidden>
+        <section class="completion-card game-over-card" aria-labelledby="game-over-title">
+          <div class="completion-emblem" aria-hidden="true">×</div>
+          <p id="game-over-kicker">TIME EXPIRED // ATTEMPT ENDED</p>
+          <h2 id="game-over-title">Game Over</h2>
+          <p id="game-over-message">RX-07 ran out of training time.</p>
+          <div class="completion-score">
+            <span>FINAL SCORE</span>
+            <strong id="game-over-score">000</strong>
+          </div>
+          <div class="completion-actions">
+            <button id="retry-level" type="button">RETRY LEVEL <span aria-hidden="true">↻</span></button>
+            <button id="back-to-menu" class="completion-secondary" type="button">BACK TO MENU</button>
+          </div>
+        </section>
+      </div>
+
       <section class="workspace">
         <aside class="left-rail">
           <p class="rail-label">LAB MODULES</p>
