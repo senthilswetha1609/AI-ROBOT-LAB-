@@ -359,6 +359,19 @@ button, a { font: inherit; }
   box-shadow: inset 0 -2px 0 var(--cyan);
 }
 
+.level-button.locked {
+  color: #59647a;
+  background: #070b16;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.level-button.locked::after {
+  content: "  LOCKED";
+  color: #7f6c88;
+  font-size: 0.48rem;
+}
+
 .laboratory-challenges {
   display: grid;
   grid-template-columns: 1.1fr repeat(3, 1fr);

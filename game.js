@@ -599,6 +599,33 @@ const levelFiveTasks = [
 let activeLevel = 1;
 let conceptTasksActive = conceptTasks;
 
+let highestUnlockedLevel = 1;
+try {
+  const savedUnlock = Number(localStorage.getItem("aiRobotLabHighestUnlocked") || 1);
+  highestUnlockedLevel = Math.max(1, Math.min(5, Number.isFinite(savedUnlock) ? savedUnlock : 1));
+} catch {
+  highestUnlockedLevel = 1;
+}
+
+function saveHighestUnlockedLevel() {
+  try {
+    localStorage.setItem("aiRobotLabHighestUnlocked", String(highestUnlockedLevel));
+  } catch {
+    // The level system still works for the current page when storage is unavailable.
+  }
+}
+
+function updateLevelButtons() {
+  document.querySelectorAll(".level-button").forEach((button) => {
+    const level = Number(button.dataset.level);
+    const unlocked = level >= 1 && level <= 5 && level <= highestUnlockedLevel;
+    button.disabled = !unlocked;
+    button.classList.toggle("locked", !unlocked);
+  });
+}
+
+updateLevelButtons();
+
 let currentTaskIndex = 0;
 let selectedTaskAnswers = new Set();
 let taskSubmitted = false;
@@ -624,6 +651,12 @@ function updateLevelProgress() {
 }
 
 function switchLevel(level) {
+  if (!Number.isInteger(level) || level < 1 || level > 5 || level > highestUnlockedLevel) {
+    taskFeedback.textContent =
+      level > 5 ? "Final available level is Level 5." : "Complete the previous level to unlock this level.";
+    taskFeedback.className = "error";
+    return;
+  }
   activeLevel = level;
   conceptTasksActive =
     level === 1 ? conceptTasks :
@@ -638,6 +671,9 @@ function switchLevel(level) {
   document.querySelectorAll(".level-button").forEach((button) => {
     button.classList.toggle("active", Number(button.dataset.level) === level);
   });
+  updateLevelButtons();
+  document.querySelector(`[data-level="${level}"]`)?.classList.remove("locked");
+  document.querySelector(`[data-level="${level}"]`)?.classList.add("active");
   document.getElementByById("level-2-challenges").hidden = level !== 2;
 
   document.getElementById("level-3-challenges").hidden = level !== 3;
@@ -760,6 +796,12 @@ submitAnswer.addEventListener("click", () => {
           (activeLevel === 1 ? "Easy" : activeLevel === 2 ? "Advanced" : activeLevel === 3 ? "Expert" : activeLevel === 4 ? "Master" : "Final") +
           " AI training objectives achieved.";
         submitAnswer.textContent = "LEVEL COMPLETE";
+        if (activeLevel < 5 && highestUnlockedLevel === activeLevel) {
+          highestUnlockedLevel = activeLevel + 1;
+          saveHighestUnlockedLevel();
+          updateLevelButtons();
+          taskFeedback.textContent += ` Level ${activeLevel + 1} unlocked!`;
+        }
       }
     } else {
       taskFeedback.textContent = "Not quite. Review the highlighted concepts.";
