@@ -356,6 +356,8 @@ const conceptTasks = [
 let currentTaskIndex = 0;
 let selectedTaskAnswers = new Set();
 let taskSubmitted = false;
+let playerScore = 0;
+const correctAnswerPoints = 100;
 
 const taskProgress = document.getElementById("task-progress");
 const taskCategory = document.getElementById("task-category");
@@ -363,6 +365,17 @@ const taskQuestion = document.getElementById("task-question");
 const taskOptions = document.getElementById("task-options");
 const taskFeedback = document.getElementById("task-feedback");
 const submitAnswer = document.getElementById("submit-answer");
+const playerScoreElement = document.getElementById("player-score");
+const hudScore = document.querySelector(".hud-score");
+
+function updateScore(points) {
+  playerScore += points;
+  playerScoreElement.textContent = String(playerScore).padStart(3, "0");
+  hudScore.classList.remove("score-award");
+  void hudScore.offsetWidth;
+  hudScore.classList.add("score-award");
+  setTimeout(() => hudScore.classList.remove("score-award"), 650);
+}
 
 function renderConceptTask() {
   const task = conceptTasks[currentTaskIndex];
@@ -419,10 +432,11 @@ submitAnswer.addEventListener("click", () => {
     if (isCorrect) {
       taskFeedback.textContent =
         currentTaskIndex === conceptTasks.length - 1
-          ? "Excellent. AI concept challenge complete!"
-          : "Correct concepts identified.";
+          ? `Excellent. AI concept challenge complete! +${correctAnswerPoints}`
+          : `Correct concepts identified. +${correctAnswerPoints}`;
       taskFeedback.className = "success";
       triggerRobotReaction(true);
+      updateScore(correctAnswerPoints);
     } else {
       taskFeedback.textContent = "Not quite. Review the highlighted concepts.";
       taskFeedback.className = "error";
