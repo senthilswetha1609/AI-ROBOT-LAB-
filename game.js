@@ -398,6 +398,7 @@ function setPaused(paused) {
   resumeButton.disabled = !paused;
   sessionStatus.textContent = paused ? "PAUSED" : "ACTIVE";
   if (paused) keys.clear();
+  lastTime = performance.now();
 }
 
 pauseButton.addEventListener("click", () => setPaused(true));
@@ -834,8 +835,7 @@ function endTimedAttempt() {
 
 retryLevelButton.addEventListener("click", () => {
   gameOverOverlay.hidden = true;
-  running = true;
-  sessionStatus.textContent = "ACTIVE";
+  setPaused(false);
   switchLevel(activeLevel);
 });
 
@@ -861,14 +861,12 @@ function showLevelCompletion() {
 
 completionStay.addEventListener("click", () => {
   completionOverlay.hidden = true;
-  running = true;
-  sessionStatus.textContent = "ACTIVE";
+  setPaused(false);
 });
 
 completionNext.addEventListener("click", () => {
   completionOverlay.hidden = true;
-  running = true;
-  sessionStatus.textContent = "ACTIVE";
+  setPaused(false);
   if (activeLevel >= 5) {
     switchLevel(1);
   } else {
@@ -883,7 +881,7 @@ function startLevelTimer(level) {
   submitAnswer.disabled = false;
   updateTimerDisplay();
   timerInterval = setInterval(() => {
-    if (!running || document.hidden) return;
+    if (!running) return;
     remainingSeconds -= 1;
     updateTimerDisplay();
     if (remainingSeconds <= 0) endTimedAttempt();
