@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A basic 2D AI Robot Lab game development starter."
+    />
+    <title>AI Robot Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">AI Robot Lab</p>
+          <h1>2D Training Arena</h1>
+        </div>
+        <div class="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="game-status">Ready</span>
+        </div>
+      </header>
+
+      <section class="game-layout" aria-label="Game area">
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas" aria-label="AI Robot Lab game canvas">
+            Your browser does not support HTML canvas.
+          </canvas>
+        </div>
+
+        <aside class="control-panel">
+          <h2>Controls</h2>
+          <div class="key-grid" aria-label="Keyboard controls">
+            <span></span>
+            <kbd>W</kbd>
+            <span></span>
+            <kbd>A</kbd>
+            <kbd>S</kbd>
+            <kbd>D</kbd>
+          </div>
+          <p>Move with <strong>WASD</strong> or <strong>arrow keys</strong>.</p>
+
+          <div class="actions">
+            <button id="start-button" type="button">Start</button>
+            <button id="reset-button" type="button" class="secondary">Reset</button>
+          </div>
+
+          <dl class="stats">
+            <div>
+              <dt>Robot X</dt>
+              <dd id="robot-x">0</dd>
+            </div>
+            <div>
+              <dt>Robot Y</dt>
+              <dd id="robot-y">0</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
