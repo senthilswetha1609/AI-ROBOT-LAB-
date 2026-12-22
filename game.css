@@ -250,6 +250,24 @@ button, a { font: inherit; }
 .stage-actions button { height: 34px; border: 1px solid #3d5072; background: #0d182b; color: var(--text); padding: 0 12px; font: 0.58rem monospace; letter-spacing: 0.08em; cursor: pointer; }
 .stage-actions #pause-button { border-color: var(--cyan-dark, #2baaa5); }
 
+.sound-controls {
+  display: flex;
+  height: 34px;
+}
+
+.stage-actions .sound-controls .sound-toggle {
+  min-width: 74px;
+  height: 34px;
+  border-color: #58e8e0;
+  color: #91a1ba;
+  font-size: 0.52rem;
+}
+
+.stage-actions .sound-controls .sound-toggle.active {
+  color: #9afff5;
+  background: rgba(88, 232, 224, 0.12);
+}
+
 .hud-score {
   display: grid;
   grid-template-columns: auto auto;

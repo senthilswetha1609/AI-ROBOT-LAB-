@@ -16,6 +16,56 @@ let robotReaction = "idle";
 let reactionUntil = 0;
 let robotAnimation = "idle";
 let robotAnimationUntil = 0;
+let soundEnabled = true;
+let audioContext = null;
+
+function getAudioContext() {
+  if (!soundEnabled) return null;
+  if (!audioContext) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    audioContext = new AudioContextClass();
+  }
+  if (audioContext.state === "suspended") audioContext.resume();
+  return audioContext;
+}
+
+function playTone(frequency, startOffset, duration, volume = 0.06, type = "sine") {
+  const audio = getAudioContext();
+  if (!audio) return;
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+  const start = audio.currentTime + startOffset;
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+function playSound(effect) {
+  if (!soundEnabled) return;
+  if (effect === "correct") {
+    playTone(523.25, 0, 0.12, 0.055, "triangle");
+    playTone(659.25, 0.11, 0.12, 0.055, "triangle");
+    playTone(783.99, 0.22, 0.18, 0.055, "triangle");
+  } else if (effect === "wrong") {
+    playTone(180, 0, 0.16, 0.065, "sawtooth");
+    playTone(135, 0.14, 0.22, 0.055, "sawtooth");
+  } else if (effect === "collect") {
+    playTone(330, 0, 0.09, 0.045, "sine");
+    playTone(440, 0.08, 0.09, 0.045, "sine");
+    playTone(554.37, 0.16, 0.12, 0.045, "sine");
+  } else if (effect === "level") {
+    [392, 493.88, 587.33, 783.99].forEach((frequency, index) => {
+      playTone(frequency, index * 0.13, 0.22, 0.06, "triangle");
+    });
+  }
+}
 
 function setRobotAnimation(animation, duration = 1800) {
   robotAnimation = animation;
@@ -321,6 +371,21 @@ window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase())
 window.addEventListener("blur", () => keys.clear());
 window.addEventListener("resize", resizeCanvas);
 
+const soundOnButton = document.getElementById("sound-on");
+const soundOffButton = document.getElementById("sound-off");
+
+function setSoundEnabled(enabled) {
+  soundEnabled = enabled;
+  soundOnButton.classList.toggle("active", enabled);
+  soundOffButton.classList.toggle("active", !enabled);
+  soundOnButton.setAttribute("aria-pressed", String(enabled));
+  soundOffButton.setAttribute("aria-pressed", String(!enabled));
+  if (enabled) playSound("correct");
+}
+
+soundOnButton.addEventListener("click", () => setSoundEnabled(true));
+soundOffButton.addEventListener("click", () => setSoundEnabled(false));
+
 pauseButton.addEventListener("click", () => {
   running = !running;
   pauseButton.textContent = running ? "PAUSE" : "RESUME";
@@ -421,6 +486,7 @@ stationOptions.forEach((option) => {
 stationAction.addEventListener("click", () => {
   if (stationTimer) return;
   setRobotAnimation("collecting", 2200);
+  playSound("collect");
 
   const details = stationModes[selectedStationMode];
   let progress = 8;
@@ -776,6 +842,7 @@ function showLevelCompletion() {
   completionOverlay.hidden = false;
   running = false;
   setRobotAnimation(finalLevel ? "levelComplete" : "levelComplete", 3500);
+  playSound("level");
 }
 
 completionStay.addEventListener("click", () => {
@@ -1001,6 +1068,7 @@ function triggerRobotReaction(correct) {
   robotReaction = correct ? "correct" : "incorrect";
   reactionUntil = performance.now() + 1800;
   if (correct) setRobotAnimation("correct", 1800);
+  playSound(correct ? "correct" : "wrong");
   const labRoom = document.getElementById("lab-room");
   const conceptTask = document.querySelector(".concept-task");
   labRoom.classList.remove("feedback-success", "feedback-error");
