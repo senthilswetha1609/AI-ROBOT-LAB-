@@ -4,6 +4,7 @@ const canvas = document.getElementById("game-canvas");
 const context = canvas.getContext("2d");
 const positionElement = document.getElementById("robot-position");
 const pauseButton = document.getElementById("pause-button");
+const resumeButton = document.getElementById("resume-button");
 const resetButton = document.getElementById("reset-button");
 const sessionStatus = document.getElementById("session-status");
 const keys = new Set();
@@ -355,8 +356,13 @@ function frame(time) {
   const delta = Math.min((time - lastTime) / 1000, 0.05);
   lastTime = time;
   if (running) update(delta);
-  else isMoving = false;
-  draw(time);
+  if (running) {
+    pausedDrawTime = time;
+    draw(time);
+  } else {
+    isMoving = false;
+    draw(pausedDrawTime || time);
+  }
   requestAnimationFrame(frame);
 }
 
@@ -386,11 +392,16 @@ function setSoundEnabled(enabled) {
 soundOnButton.addEventListener("click", () => setSoundEnabled(true));
 soundOffButton.addEventListener("click", () => setSoundEnabled(false));
 
-pauseButton.addEventListener("click", () => {
-  running = !running;
-  pauseButton.textContent = running ? "PAUSE" : "RESUME";
-  sessionStatus.textContent = running ? "ACTIVE" : "PAUSED";
-});
+function setPaused(paused) {
+  running = !paused;
+  pauseButton.disabled = paused;
+  resumeButton.disabled = !paused;
+  sessionStatus.textContent = paused ? "PAUSED" : "ACTIVE";
+  if (paused) keys.clear();
+}
+
+pauseButton.addEventListener("click", () => setPaused(true));
+resumeButton.addEventListener("click", () => setPaused(false));
 
 resetButton.addEventListener("click", () => {
   keys.clear();
@@ -499,6 +510,7 @@ stationAction.addEventListener("click", () => {
   stationProgress.style.width = `${progress}%`;
 
   stationTimer = setInterval(() => {
+    if (!running) return;
     progress += 8;
     stationProgress.style.width = `${Math.min(progress, 100)}%`;
 
@@ -788,6 +800,8 @@ const levelDurations = { 1: 180, 2: 150, 3: 120, 4: 100, 5: 90 };
 let remainingSeconds = levelDurations[1];
 let timerInterval = null;
 let attemptEnded = false;
+let pausedDrawTime = 0;
+let lastDrawTimestamp = performance.now();
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -1059,7 +1073,10 @@ submitAnswer.addEventListener("click", () => {
 });
 
 document.querySelectorAll(".level-button").forEach((button) => {
-  button.addEventListener("click", () => switchLevel(Number(button.dataset.level)));
+  button.addEventListener("click", () => {
+    setPaused(false);
+    switchLevel(Number(button.dataset.level));
+  });
 });
 
 startLevelTimer(1);

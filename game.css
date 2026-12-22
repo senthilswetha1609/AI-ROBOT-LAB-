@@ -250,6 +250,20 @@ button, a { font: inherit; }
 .stage-actions button { height: 34px; border: 1px solid #3d5072; background: #0d182b; color: var(--text); padding: 0 12px; font: 0.58rem monospace; letter-spacing: 0.08em; cursor: pointer; }
 .stage-actions #pause-button { border-color: var(--cyan-dark, #2baaa5); }
 
+.pause-controls {
+  display: flex;
+  gap: 5px;
+}
+
+.pause-controls button {
+  min-width: 68px;
+}
+
+.pause-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
 .sound-controls {
   display: flex;
   height: 34px;
