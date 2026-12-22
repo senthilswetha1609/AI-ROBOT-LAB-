@@ -8,9 +8,10 @@ const resetButton = document.getElementById("reset-button");
 const sessionStatus = document.getElementById("session-status");
 const keys = new Set();
 
-const robot = { x: 0, y: 0, width: 42, height: 42, speed: 180 };
+const robot = { x: 0, y: 0, width: 58, height: 64, speed: 180 };
 let running = true;
 let lastTime = performance.now();
+let isMoving = false;
 
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
@@ -19,7 +20,7 @@ function resizeCanvas() {
   canvas.height = Math.round(bounds.height * ratio);
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   robot.x = Math.max(0, Math.min(bounds.width - robot.width, robot.x));
-  robot.y = Math.max(0, Math.min(bounds.height - robot.height, robot.y));
+  robot.y = Math.max(7, Math.min(bounds.height - robot.height, robot.y));
   draw();
 }
 
@@ -35,7 +36,12 @@ function updatePosition() {
   positionElement.textContent = `X ${String(Math.round(robot.x)).padStart(3, "0")} / Y ${String(Math.round(robot.y)).padStart(3, "0")}`;
 }
 
-function draw() {
+function roundedRect(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, radius);
+}
+
+function draw(time = performance.now()) {
   const bounds = canvas.getBoundingClientRect();
   context.clearRect(0, 0, bounds.width, bounds.height);
 
@@ -54,27 +60,90 @@ function draw() {
     context.stroke();
   }
 
+  const idleBob = isMoving ? 0 : Math.sin(time / 420) * 2;
+  const gait = isMoving ? Math.sin(time / 85) * 4 : 0;
+
   context.save();
-  context.translate(robot.x, robot.y);
+  context.translate(robot.x + robot.width / 2, robot.y + robot.height);
+
+  context.fillStyle = "rgba(88,232,224,.16)";
+  context.beginPath();
+  context.ellipse(0, 3, 23 - (isMoving ? 2 : 0), 6, 0, 0, Math.PI * 2);
+  context.fill();
+
+  context.translate(0, idleBob);
+  context.lineCap = "round";
+  context.strokeStyle = "#4acfc8";
+  context.lineWidth = 7;
+  context.beginPath();
+  context.moveTo(-13, -18);
+  context.lineTo(-16 - gait * 0.35, -3);
+  context.moveTo(13, -18);
+  context.lineTo(16 + gait * 0.35, -3);
+  context.stroke();
+
+  context.fillStyle = "#67f1e5";
+  roundedRect(context, -19, -31, 38, 20, 7);
   context.shadowColor = "#58e8e0";
-  context.shadowBlur = 16;
-  context.fillStyle = "#58e8e0";
-  context.fillRect(7, 9, 28, 27);
+  context.shadowBlur = 12;
+  context.fill();
   context.shadowBlur = 0;
-  context.fillStyle = "#081426";
-  context.fillRect(12, 15, 7, 6);
-  context.fillRect(23, 15, 7, 6);
-  context.fillStyle = "#9afff5";
-  context.fillRect(16, 28, 10, 3);
+
+  context.fillStyle = "#dffcff";
+  roundedRect(context, -23, -60, 46, 34, 12);
+  context.fill();
+  context.strokeStyle = "#58e8e0";
+  context.lineWidth = 2;
+  context.stroke();
+
+  const blinkCycle = time % 4200;
+  const blinking = blinkCycle > 3950;
+  context.fillStyle = "#14283d";
+  if (blinking) {
+    context.fillRect(-13, -44, 9, 2);
+    context.fillRect(4, -44, 9, 2);
+  } else {
+    context.beginPath();
+    context.arc(-8, -44, 4.2, 0, Math.PI * 2);
+    context.arc(8, -44, 4.2, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#58e8e0";
+    context.beginPath();
+    context.arc(-7, -45, 1.3, 0, Math.PI * 2);
+    context.arc(9, -45, 1.3, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  context.strokeStyle = "#1b5261";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc(0, -37, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+  context.stroke();
+
   context.strokeStyle = "#58e8e0";
   context.lineWidth = 3;
   context.beginPath();
-  context.moveTo(21, 9);
-  context.lineTo(21, 2);
+  context.moveTo(0, -60);
+  context.lineTo(0, -67);
   context.stroke();
+  context.fillStyle = "#9afff5";
   context.beginPath();
-  context.arc(21, 2, 3, 0, Math.PI * 2);
+  context.arc(0, -69, 3.5, 0, Math.PI * 2);
   context.fill();
+
+  context.strokeStyle = "#58e8e0";
+  context.lineWidth = 6;
+  context.beginPath();
+  context.moveTo(-19, -24);
+  context.quadraticCurveTo(-30 - gait * 0.25, -18, -31 - gait * 0.55, -8);
+  context.moveTo(19, -24);
+  context.quadraticCurveTo(30 + gait * 0.25, -18, 31 + gait * 0.55, -8);
+  context.stroke();
+
+  context.fillStyle = "rgba(154,255,245,.9)";
+  context.font = "7px monospace";
+  context.textAlign = "center";
+  context.fillText("RX-07", 0, 15);
   context.restore();
 }
 
@@ -87,10 +156,11 @@ function update(delta) {
   if (keys.has("a") || keys.has("arrowleft")) x -= 1;
   if (keys.has("d") || keys.has("arrowright")) x += 1;
   if (x && y) { x *= Math.SQRT1_2; y *= Math.SQRT1_2; }
+  isMoving = running && (x !== 0 || y !== 0);
   robot.x += x * robot.speed * delta;
   robot.y += y * robot.speed * delta;
   robot.x = Math.max(0, Math.min(bounds.width - robot.width, robot.x));
-  robot.y = Math.max(0, Math.min(bounds.height - robot.height, robot.y));
+  robot.y = Math.max(7, Math.min(bounds.height - robot.height, robot.y));
   updatePosition();
 }
 
@@ -98,7 +168,8 @@ function frame(time) {
   const delta = Math.min((time - lastTime) / 1000, 0.05);
   lastTime = time;
   if (running) update(delta);
-  draw();
+  else isMoving = false;
+  draw(time);
   requestAnimationFrame(frame);
 }
 
