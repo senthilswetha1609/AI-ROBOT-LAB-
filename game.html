@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Robot Lab - Training Chamber</title>
+    <link rel="stylesheet" href="game.css" />
+  </head>
+  <body>
+    <main class="lab">
+      <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Return to title screen">
+          <span class="brand-icon"></span>
+          <span>AI ROBOT LAB <small>// CHAMBER 04</small></span>
+        </a>
+        <div class="top-status"><i></i> SYSTEMS NOMINAL <span id="session-status">ACTIVE</span></div>
+      </header>
+
+      <section class="workspace">
+        <aside class="left-rail">
+          <p class="rail-label">LAB MODULES</p>
+          <button class="module active" data-panel="workspace" type="button"><span>01</span> WORKSPACE</button>
+          <button class="module" data-panel="diagnostics" type="button"><span>02</span> DIAGNOSTICS</button>
+          <button class="module" data-panel="systems" type="button"><span>03</span> SYSTEMS</button>
+        </aside>
+
+        <section class="game-stage" aria-label="Robot laboratory">
+          <div class="stage-header">
+            <div>
+              <p>ROBOT WORKSPACE</p>
+              <h1>TRAINING BAY <strong>04</strong></h1>
+            </div>
+            <div class="stage-actions">
+              <button id="pause-button" type="button">PAUSE</button>
+              <button id="reset-button" type="button">RESET UNIT</button>
+            </div>
+          </div>
+
+          <div id="lab-room" class="lab-room">
+            <div class="room-grid"></div>
+            <div class="ceiling-light left-light"></div>
+            <div class="ceiling-light right-light"></div>
+            <div class="wall-panel left-wall">
+              <span>POWER CORE</span>
+              <div class="power-bars"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="wall-panel right-wall">
+              <span>DATA LINK</span>
+              <div class="data-lines"><i></i><i></i><i></i></div>
+            </div>
+            <div class="floor-zone">
+              <canvas id="game-canvas" aria-label="2D robot workspace"></canvas>
+              <div class="bay-label">TEST GRID / A-04</div>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <span>MOVE: <kbd>WASD</kbd> / ARROW KEYS</span>
+            <span>POSITION <b id="robot-position">X 000 / Y 000</b></span>
+          </div>
+        </section>
+
+        <aside class="right-rail">
+          <section id="workspace-panel" class="info-panel">
+            <p class="rail-label">UNIT TELEMETRY</p>
+            <div class="unit-card">
+              <div class="unit-avatar"><span></span></div>
+              <div><strong>RX-07</strong><small>ACTIVE UNIT</small></div>
+            </div>
+            <dl>
+              <div><dt>STATUS</dt><dd class="cyan">NOMINAL</dd></div>
+              <div><dt>POWER</dt><dd>87%</dd></div>
+              <div><dt>LINK</dt><dd>STABLE</dd></div>
+            </dl>
+          </section>
+          <section id="diagnostics-panel" class="info-panel" hidden>
+            <p class="rail-label">DIAGNOSTICS</p>
+            <p>Unit motors, sensors and navigation core are reporting normal operation.</p>
+            <button class="interactive-panel" id="diagnostic-button" type="button">RUN CHECK</button>
+          </section>
+          <section id="systems-panel" class="info-panel" hidden>
+            <p class="rail-label">SYSTEMS</p>
+            <button class="system-toggle" type="button" data-system="CONTAINMENT">CONTAINMENT <i></i></button>
+            <button class="system-toggle" type="button" data-system="LIGHTS">LAB LIGHTS <i></i></button>
+          </section>
+        </aside>
+      </section>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
