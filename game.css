@@ -45,6 +45,148 @@ button, a { font: inherit; }
 .top-status i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px var(--cyan); }
 .top-status span { margin-left: 14px; color: var(--cyan); }
 
+.completion-overlay {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2, 5, 13, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.completion-overlay[hidden] { display: none; }
+
+.completion-card {
+  position: relative;
+  width: min(480px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--cyan);
+  background:
+    linear-gradient(rgba(88, 232, 224, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(88, 232, 224, 0.055) 1px, transparent 1px),
+    #0b1427;
+  background-size: 28px 28px;
+  box-shadow: 0 0 60px rgba(88, 232, 224, 0.22), 0 28px 90px rgba(0, 0, 0, 0.72);
+  text-align: center;
+  padding: 34px 30px 28px;
+  animation: completion-in 500ms cubic-bezier(.2,.85,.25,1);
+}
+
+.completion-card::before,
+.completion-card::after {
+  content: "";
+  position: absolute;
+  width: 90px;
+  height: 3px;
+  top: 0;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.completion-card::before { left: 0; }
+.completion-card::after { right: 0; }
+
+.completion-emblem {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 16px;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  color: var(--cyan-bright);
+  font-size: 2rem;
+  box-shadow: 0 0 24px rgba(88, 232, 224, 0.38), inset 0 0 18px rgba(88, 232, 224, 0.16);
+  animation: emblem-pulse 1.8s ease-in-out infinite;
+}
+
+.completion-card > p {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+#completion-kicker {
+  margin: 0 0 5px;
+  color: var(--cyan);
+  font: 0.58rem monospace;
+  letter-spacing: 0.16em;
+}
+
+.completion-card h2 {
+  margin: 0;
+  font-family: "Arial Narrow", sans-serif;
+  font-size: 2.15rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.completion-score {
+  display: grid;
+  gap: 3px;
+  width: 160px;
+  margin: 18px auto;
+  padding: 10px;
+  border: 1px solid #415474;
+  background: rgba(88, 232, 224, 0.06);
+}
+
+.completion-score span {
+  color: var(--muted);
+  font: 0.52rem monospace;
+  letter-spacing: 0.14em;
+}
+
+.completion-score strong {
+  color: var(--cyan-bright);
+  font: 800 1.8rem monospace;
+  text-shadow: 0 0 12px rgba(88, 232, 224, 0.7);
+}
+
+.completion-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.completion-actions button {
+  min-height: 40px;
+  border: 1px solid var(--cyan);
+  background: var(--cyan);
+  color: #061316;
+  padding: 0 16px;
+  font: 800 0.62rem monospace;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.completion-actions .completion-secondary {
+  border-color: #415474;
+  background: transparent;
+  color: var(--text);
+}
+
+.completion-card.victory {
+  border-color: #ffd38f;
+  box-shadow: 0 0 70px rgba(255, 179, 92, 0.28), 0 28px 90px rgba(0, 0, 0, 0.72);
+}
+
+.completion-card.victory .completion-emblem {
+  border-color: #ffd38f;
+  color: #ffd38f;
+  box-shadow: 0 0 28px rgba(255, 179, 92, 0.42), inset 0 0 18px rgba(255, 179, 92, 0.16);
+}
+
+@keyframes completion-in {
+  from { opacity: 0; transform: translateY(24px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes emblem-pulse {
+  50% { transform: scale(1.06); }
+}
+
 .workspace { display: grid; grid-template-columns: 170px minmax(550px, 1fr) 230px; min-height: calc(100vh - 68px); }
 .left-rail, .right-rail { background: rgba(8, 14, 28, 0.92); }
 .left-rail { border-right: 1px solid var(--line); padding-top: 28px; }

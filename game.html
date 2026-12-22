@@ -16,6 +16,23 @@
         <div class="top-status"><i></i> SYSTEMS NOMINAL <span id="session-status">ACTIVE</span></div>
       </header>
 
+      <div id="level-complete-overlay" class="completion-overlay" hidden>
+        <section class="completion-card" aria-labelledby="completion-title">
+          <div class="completion-emblem" aria-hidden="true">✓</div>
+          <p id="completion-kicker">LEVEL PROTOCOL COMPLETE</p>
+          <h2 id="completion-title">Level Complete</h2>
+          <p id="completion-message">Training objectives achieved.</p>
+          <div class="completion-score">
+            <span>TOTAL SCORE</span>
+            <strong id="completion-score">000</strong>
+          </div>
+          <div class="completion-actions">
+            <button id="completion-next" type="button">NEXT LEVEL <span aria-hidden="true">›</span></button>
+            <button id="completion-stay" class="completion-secondary" type="button">REVIEW LEVEL</button>
+          </div>
+        </section>
+      </div>
+
       <section class="workspace">
         <aside class="left-rail">
           <p class="rail-label">LAB MODULES</p>

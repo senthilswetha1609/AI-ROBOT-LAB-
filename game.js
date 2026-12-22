@@ -705,6 +705,14 @@ const levelProgress = document.getElementById("level-progress");
 const levelProgressBar = document.getElementById("level-progress-bar");
 const timerValue = document.getElementById("timer-value");
 const levelTimer = document.getElementById("level-timer");
+const completionOverlay = document.getElementById("level-complete-overlay");
+const completionCard = completionOverlay.querySelector(".completion-card");
+const completionKicker = document.getElementById("completion-kicker");
+const completionTitle = document.getElementById("completion-title");
+const completionMessage = document.getElementById("completion-message");
+const completionScore = document.getElementById("completion-score");
+const completionNext = document.getElementById("completion-next");
+const completionStay = document.getElementById("completion-stay");
 
 const levelDurations = { 1: 180, 2: 150, 3: 120, 4: 100, 5: 90 };
 let remainingSeconds = levelDurations[1];
@@ -736,6 +744,38 @@ function endTimedAttempt() {
   taskOptions.querySelectorAll("button").forEach((option) => { option.disabled = true; });
   triggerRobotReaction(false);
 }
+
+function showLevelCompletion() {
+  const finalLevel = activeLevel === 5;
+  completionCard.classList.toggle("victory", finalLevel);
+  completionKicker.textContent = finalLevel ? "ALL LAB PROTOCOLS COMPLETE" : "LEVEL PROTOCOL COMPLETE";
+  completionTitle.textContent = finalLevel ? "Victory" : `Level ${activeLevel} Complete`;
+  completionMessage.textContent = finalLevel
+    ? "Final certification achieved. RX-07 is ready for deployment."
+    : "Training objectives achieved. The next laboratory level is ready.";
+  completionScore.textContent = String(playerScore).padStart(3, "0");
+  completionNext.textContent = finalLevel ? "PLAY AGAIN" : "NEXT LEVEL ›";
+  completionOverlay.hidden = false;
+  running = false;
+  setRobotAnimation(finalLevel ? "levelComplete" : "levelComplete", 3500);
+}
+
+completionStay.addEventListener("click", () => {
+  completionOverlay.hidden = true;
+  running = true;
+  sessionStatus.textContent = "ACTIVE";
+});
+
+completionNext.addEventListener("click", () => {
+  completionOverlay.hidden = true;
+  running = true;
+  sessionStatus.textContent = "ACTIVE";
+  if (activeLevel >= 5) {
+    switchLevel(1);
+  } else {
+    switchLevel(activeLevel + 1);
+  }
+});
 
 function startLevelTimer(level) {
   clearInterval(timerInterval);
@@ -913,6 +953,7 @@ submitAnswer.addEventListener("click", () => {
           updateLevelButtons();
           taskFeedback.textContent += ` Level ${activeLevel + 1} unlocked!`;
         }
+        setTimeout(showLevelCompletion, 650);
       }
     } else {
       taskFeedback.textContent = "Not quite. Review the highlighted concepts.";
