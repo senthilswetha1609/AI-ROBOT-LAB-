@@ -372,10 +372,11 @@ function drawRobot(time) {
   const bob = running ? Math.sin(time / 420) * 3 : 0;
   const celebration = reaction === "correct" && active ? Math.sin(time / 70) * 4 : 0;
   const x = bounds.width * .5;
-  const y = bounds.height * .64 + bob - celebration;
+  const y = bounds.height * .72 + bob - celebration;
 
   context.save();
   context.translate(x, y);
+  context.scale(.58, .58);
   context.fillStyle = "rgba(99,245,223,.16)";
   context.beginPath();
   context.ellipse(0, 85, 62, 16, 0, 0, Math.PI * 2);

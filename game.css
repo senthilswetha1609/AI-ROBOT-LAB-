@@ -184,17 +184,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); o
   min-height: calc(100vh - 205px);
 }
 
+.mission-board {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #3a5578;
+  background: rgba(8, 15, 31, .96);
+  box-shadow: inset 0 0 70px rgba(0,0,0,.55), 0 22px 55px rgba(0,0,0,.34);
+}
+
 .robot-lab {
   position: relative;
   min-height: 650px;
   overflow: hidden;
-  border: 1px solid #3a5578;
+  border: 0;
+  border-right: 1px solid #3a5578;
   background:
     linear-gradient(rgba(99,245,223,.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(99,245,223,.045) 1px, transparent 1px),
     linear-gradient(180deg, #111e38 0 32%, #090f20 32% 68%, #10182b 68%);
   background-size: 42px 42px, 42px 42px, auto;
-  box-shadow: inset 0 0 70px rgba(0,0,0,.72), 0 22px 55px rgba(0,0,0,.34);
+  box-shadow: inset 0 0 70px rgba(0,0,0,.72);
 }
 
 .lab-ceiling {
@@ -247,10 +256,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); o
 
 #game-canvas {
   position: absolute;
-  left: 0;
-  bottom: 3%;
-  width: 100%;
-  height: 58%;
+  left: 4%;
+  bottom: 1%;
+  width: 92%;
+  height: 54%;
 }
 
 .robot-name {
@@ -265,9 +274,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); o
 
 .task-console {
   min-height: 650px;
-  border: 1px solid #3a5578;
-  background: rgba(10,18,35,.97);
-  box-shadow: 0 22px 55px rgba(0,0,0,.28);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   padding: 20px;
 }
 
@@ -387,6 +396,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan-bright); o
 
 @media (max-width: 1050px) {
   .laboratory-layout { grid-template-columns: 1fr; }
+  .mission-board { gap: 0; }
+  .robot-lab { border-right: 0; border-bottom: 1px solid #3a5578; }
   .robot-lab { min-height: 540px; }
   .task-console { min-height: auto; }
   .mission-hud { align-items: flex-start; flex-direction: column; }
