@@ -58,6 +58,55 @@
             <span>MOVE: <kbd>WASD</kbd> / ARROW KEYS</span>
             <span>POSITION <b id="robot-position">X 000 / Y 000</b></span>
           </div>
+
+          <section class="training-station" aria-labelledby="training-title">
+            <div class="station-heading">
+              <div>
+                <p>AI CONTROL CONSOLE</p>
+                <h2 id="training-title">Training Station</h2>
+              </div>
+              <span id="station-status" class="station-status" aria-live="polite">STANDBY</span>
+            </div>
+
+            <div class="station-content">
+              <div class="station-options" role="tablist" aria-label="AI training station operations">
+                <button class="station-option active" id="option-data" type="button" role="tab" aria-selected="true" data-mode="collection">
+                  <span class="option-icon">01</span>
+                  <strong>Data Collection</strong>
+                  <small>Capture sensor samples</small>
+                </button>
+                <button class="station-option" id="option-training" type="button" role="tab" aria-selected="false" data-mode="training">
+                  <span class="option-icon">02</span>
+                  <strong>Training</strong>
+                  <small>Process learning data</small>
+                </button>
+                <button class="station-option" id="option-testing" type="button" role="tab" aria-selected="false" data-mode="testing">
+                  <span class="option-icon">03</span>
+                  <strong>Testing</strong>
+                  <small>Validate unit behavior</small>
+                </button>
+                <button class="station-option" id="option-prediction" type="button" role="tab" aria-selected="false" data-mode="prediction">
+                  <span class="option-icon">04</span>
+                  <strong>Prediction</strong>
+                  <small>Run AI inference</small>
+                </button>
+              </div>
+
+              <div class="station-work" aria-live="polite">
+                <div class="work-readout">
+                  <span id="work-mode">DATA COLLECTION</span>
+                  <strong id="work-title">Sensor sample capture</strong>
+                  <p id="work-description">Gather movement and environment data from RX-07.</p>
+                </div>
+                <div class="progress-track" aria-hidden="true"><i id="station-progress"></i></div>
+                <div class="station-readout">
+                  <span>Queue <strong id="station-queue">01</strong></span>
+                  <span>Output <strong id="station-output">READY</strong></span>
+                </div>
+                <button id="station-action" class="station-action" type="button">START COLLECTION</button>
+              </div>
+            </div>
+          </section>
         </section>
 
         <aside class="right-rail">

@@ -119,6 +119,172 @@ button, a { font: inherit; }
 .stage-footer kbd { color: var(--text); }
 .stage-footer b { color: var(--cyan); }
 
+.training-station {
+  margin-top: 14px;
+  border: 1px solid #314866;
+  background: linear-gradient(135deg, rgba(12, 22, 40, 0.98), rgba(7, 13, 27, 0.98));
+  box-shadow: inset 0 0 30px rgba(88, 232, 224, 0.025);
+}
+
+.station-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.station-heading p {
+  margin: 0 0 2px;
+  color: var(--cyan);
+  font: 0.52rem monospace;
+  letter-spacing: 0.16em;
+}
+
+.station-heading h2 {
+  margin: 0;
+  font: 800 0.9rem "Segoe UI", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.station-status {
+  color: var(--muted);
+  font: 0.58rem monospace;
+  letter-spacing: 0.12em;
+}
+
+.station-status.running {
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgba(88, 232, 224, 0.7);
+}
+
+.station-content {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) 230px;
+  gap: 12px;
+  padding: 12px;
+}
+
+.station-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.station-option {
+  min-height: 82px;
+  border: 1px solid #2e4160;
+  background: rgba(12, 21, 38, 0.86);
+  color: var(--muted);
+  text-align: left;
+  padding: 9px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.station-option:hover {
+  border-color: #4b718b;
+  transform: translateY(-2px);
+}
+
+.station-option.active {
+  border-color: var(--cyan);
+  background: linear-gradient(145deg, rgba(88, 232, 224, 0.15), rgba(12, 21, 38, 0.92));
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--cyan);
+}
+
+.option-icon {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--cyan);
+  font: 0.55rem monospace;
+}
+
+.station-option strong,
+.station-option small {
+  display: block;
+}
+
+.station-option strong {
+  font-size: 0.68rem;
+}
+
+.station-option small {
+  margin-top: 4px;
+  color: #71849f;
+  font-size: 0.55rem;
+  line-height: 1.25;
+}
+
+.station-work {
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+}
+
+.work-readout > span {
+  color: var(--cyan);
+  font: 0.52rem monospace;
+  letter-spacing: 0.12em;
+}
+
+.work-readout strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+}
+
+.work-readout p {
+  min-height: 30px;
+  margin: 5px 0 8px;
+  color: var(--muted);
+  font-size: 0.62rem;
+  line-height: 1.35;
+}
+
+.progress-track {
+  height: 3px;
+  overflow: hidden;
+  background: #1c2b43;
+}
+
+.progress-track i {
+  display: block;
+  width: 8%;
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  transition: width 120ms linear;
+}
+
+.station-readout {
+  display: flex;
+  justify-content: space-between;
+  margin: 7px 0;
+  color: var(--muted);
+  font: 0.52rem monospace;
+}
+
+.station-readout strong {
+  color: var(--text);
+}
+
+.station-action {
+  width: 100%;
+  height: 34px;
+  border: 1px solid var(--cyan);
+  background: rgba(88, 232, 224, 0.12);
+  color: var(--cyan-bright);
+  font: 0.58rem monospace;
+  letter-spacing: 0.09em;
+  cursor: pointer;
+}
+
+.station-action:hover {
+  background: rgba(88, 232, 224, 0.23);
+}
+
 .info-panel { padding: 28px 18px; }
 .unit-card { display: flex; align-items: center; gap: 12px; margin: 10px 0 20px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .unit-avatar { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--cyan); }
@@ -145,6 +311,8 @@ button, a { font: inherit; }
   .module span { font-size: .62rem; }
   .game-stage { padding: 20px 16px; }
   .floor-zone { left: 15%; right: 15%; }
+  .station-content { grid-template-columns: 1fr; }
+  .station-work { border-left: 0; border-top: 1px solid var(--line); padding: 12px 0 0; }
 }
 
 @media (max-width: 640px) {
@@ -160,4 +328,5 @@ button, a { font: inherit; }
   .wall-panel { width: 23%; }
   .floor-zone { left: 8%; right: 8%; }
   .right-rail { display: grid; grid-template-columns: 1fr; }
+  .station-options { grid-template-columns: repeat(2, 1fr); }
 }

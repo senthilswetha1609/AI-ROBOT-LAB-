@@ -220,6 +220,100 @@ document.querySelectorAll(".system-toggle").forEach((button) => {
   });
 });
 
+const stationModes = {
+  collection: {
+    mode: "DATA COLLECTION",
+    title: "Sensor sample capture",
+    description: "Gather movement and environment data from RX-07.",
+    action: "START COLLECTION",
+  },
+  training: {
+    mode: "MODEL TRAINING",
+    title: "Neural pattern training",
+    description: "Train navigation patterns using the collected dataset.",
+    action: "BEGIN TRAINING",
+  },
+  testing: {
+    mode: "MODEL TESTING",
+    title: "Behavior validation",
+    description: "Test routes, responses and safety constraints.",
+    action: "RUN TEST SUITE",
+  },
+  prediction: {
+    mode: "AI PREDICTION",
+    title: "Real-time inference",
+    description: "Predict RX-07's next optimal laboratory action.",
+    action: "RUN PREDICTION",
+  },
+};
+
+const stationOptions = document.querySelectorAll(".station-option");
+const stationAction = document.getElementById("station-action");
+const stationStatus = document.getElementById("station-status");
+const stationProgress = document.getElementById("station-progress");
+const stationQueue = document.getElementById("station-queue");
+const stationOutput = document.getElementById("station-output");
+let selectedStationMode = "collection";
+let stationTimer = null;
+
+function selectStationMode(mode) {
+  if (stationTimer) {
+    clearInterval(stationTimer);
+    stationTimer = null;
+  }
+  selectedStationMode = mode;
+  const details = stationModes[mode];
+
+  stationOptions.forEach((option) => {
+    const active = option.dataset.mode === mode;
+    option.classList.toggle("active", active);
+    option.setAttribute("aria-selected", String(active));
+  });
+
+  document.getElementById("work-mode").textContent = details.mode;
+  document.getElementById("work-title").textContent = details.title;
+  document.getElementById("work-description").textContent = details.description;
+  stationAction.textContent = details.action;
+  stationStatus.textContent = "STANDBY";
+  stationStatus.classList.remove("running");
+  stationAction.disabled = false;
+  stationProgress.style.width = "8%";
+  stationOutput.textContent = "READY";
+}
+
+stationOptions.forEach((option) => {
+  option.addEventListener("click", () => selectStationMode(option.dataset.mode));
+});
+
+stationAction.addEventListener("click", () => {
+  if (stationTimer) return;
+
+  const details = stationModes[selectedStationMode];
+  let progress = 8;
+  stationStatus.textContent = "PROCESSING";
+  stationStatus.classList.add("running");
+  stationAction.textContent = "PROCESSING...";
+  stationAction.disabled = true;
+  stationOutput.textContent = "RUNNING";
+  stationQueue.textContent = String(Object.keys(stationModes).indexOf(selectedStationMode) + 1).padStart(2, "0");
+  stationProgress.style.width = `${progress}%`;
+
+  stationTimer = setInterval(() => {
+    progress += 8;
+    stationProgress.style.width = `${Math.min(progress, 100)}%`;
+
+    if (progress >= 100) {
+      clearInterval(stationTimer);
+      stationTimer = null;
+      stationStatus.textContent = "COMPLETE";
+      stationStatus.classList.remove("running");
+      stationAction.textContent = details.action;
+      stationAction.disabled = false;
+      stationOutput.textContent = selectedStationMode === "prediction" ? "ACTION FOUND" : "DATA READY";
+    }
+  }, 140);
+});
+
 requestAnimationFrame(() => {
   resizeCanvas();
   resetRobot();
