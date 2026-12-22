@@ -14,6 +14,13 @@ let lastTime = performance.now();
 let isMoving = false;
 let robotReaction = "idle";
 let reactionUntil = 0;
+let robotAnimation = "idle";
+let robotAnimationUntil = 0;
+
+function setRobotAnimation(animation, duration = 1800) {
+  robotAnimation = animation;
+  robotAnimationUntil = performance.now() + duration;
+}
 const laboratoryObstacles = [
   { x: 0.18, y: 0.32, width: 34, height: 14, speed: 58, axis: "x", phase: 0 },
   { x: 0.72, y: 0.68, width: 14, height: 34, speed: 48, axis: "y", phase: 1.8 },
@@ -114,10 +121,17 @@ function draw(time = performance.now()) {
   const gait = isMoving ? Math.sin(time / 85) * 4 : 0;
   const reactionActive = time < reactionUntil;
   if (!reactionActive && robotReaction !== "idle") robotReaction = "idle";
+  if (time >= robotAnimationUntil && robotAnimation !== "idle") {
+    robotAnimation = "idle";
+  }
   const reactionBounce = reactionActive ? Math.sin(time / 55) * (robotReaction === "correct" ? 3 : 1.5) : 0;
+  const actionActive = robotAnimation !== "idle";
+  const collectionPulse = robotAnimation === "collecting" ? 1 + Math.sin(time / 90) * 0.12 : 1;
+  const celebrationSpin = robotAnimation === "levelComplete" ? Math.sin(time / 110) * 0.12 : 0;
 
   context.save();
   context.translate(robot.x + robot.width / 2, robot.y + robot.height - reactionBounce);
+  context.rotate(celebrationSpin);
 
   context.fillStyle = "rgba(88,232,224,.16)";
   context.beginPath();
@@ -199,6 +213,50 @@ function draw(time = performance.now()) {
   context.moveTo(19, -24);
   context.quadraticCurveTo(30 + gait * 0.25, -18, 31 + gait * 0.55, -8);
   context.stroke();
+
+  if (robotAnimation === "collecting") {
+    context.save();
+    context.translate(0, -45);
+    context.fillStyle = "rgba(88,232,224,.18)";
+    context.strokeStyle = "#9afff5";
+    context.lineWidth = 2;
+    for (let index = 0; index < 5; index += 1) {
+      const angle = time / 550 + (index * Math.PI * 2) / 5;
+      const radius = 31 * collectionPulse;
+      context.beginPath();
+      context.arc(Math.cos(angle) * radius, Math.sin(angle) * radius, 3.5, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  if (robotAnimation === "levelComplete") {
+    context.save();
+    context.fillStyle = "#ffd38f";
+    for (let index = 0; index < 12; index += 1) {
+      const angle = (index / 12) * Math.PI * 2 + time / 600;
+      const radius = 38 + Math.sin(time / 180 + index) * 5;
+      context.beginPath();
+      context.arc(Math.cos(angle) * radius, -48 + Math.sin(angle) * radius, 2.5, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+  }
+
+  if (actionActive) {
+    context.fillStyle =
+      robotAnimation === "levelComplete" ? "#ffd38f" :
+      robotAnimation === "collecting" ? "#9afff5" : "#67e6a6";
+    context.font = "bold 8px monospace";
+    context.textAlign = "center";
+    context.fillText(
+      robotAnimation === "collecting" ? "COLLECTING DATA" :
+      robotAnimation === "levelComplete" ? "LEVEL COMPLETE!" : "CORRECT!",
+      0,
+      -88
+    );
+  }
 
   if (reactionActive) {
     context.fillStyle = robotReaction === "correct" ? "#67e6a6" : "#ff8292";
@@ -362,6 +420,7 @@ stationOptions.forEach((option) => {
 
 stationAction.addEventListener("click", () => {
   if (stationTimer) return;
+  setRobotAnimation("collecting", 2200);
 
   const details = stationModes[selectedStationMode];
   let progress = 8;
@@ -845,6 +904,7 @@ submitAnswer.addEventListener("click", () => {
           (activeLevel === 1 ? "Easy" : activeLevel === 2 ? "Advanced" : activeLevel === 3 ? "Expert" : activeLevel === 4 ? "Master" : "Final") +
           " AI training objectives achieved.";
         submitAnswer.textContent = "LEVEL COMPLETE";
+        setRobotAnimation("levelComplete", 3500);
         clearInterval(timerInterval);
         timerInterval = null;
         if (activeLevel < 5 && highestUnlockedLevel === activeLevel) {
@@ -881,6 +941,7 @@ startLevelTimer(1);
 function triggerRobotReaction(correct) {
   robotReaction = correct ? "correct" : "incorrect";
   reactionUntil = performance.now() + 1800;
+  if (correct) setRobotAnimation("correct", 1800);
   const labRoom = document.getElementById("lab-room");
   const conceptTask = document.querySelector(".concept-task");
   labRoom.classList.remove("feedback-success", "feedback-error");
