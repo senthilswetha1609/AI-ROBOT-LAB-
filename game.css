@@ -108,6 +108,56 @@ button, a { font: inherit; }
   animation: score-award 650ms ease;
 }
 
+.hud-timer {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  min-width: 96px;
+  padding: 0 10px;
+  border: 1px solid #536784;
+  background: #0d182b;
+  font-family: monospace;
+}
+
+.hud-timer span {
+  color: var(--muted);
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+}
+
+.hud-timer strong {
+  color: var(--text);
+  font-size: 0.78rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-timer.warning {
+  border-color: #ffb35c;
+  background: rgba(255, 179, 92, 0.12);
+}
+
+.hud-timer.warning strong {
+  color: #ffd38f;
+  text-shadow: 0 0 8px rgba(255, 179, 92, 0.65);
+}
+
+.hud-timer.critical {
+  border-color: #ff8292;
+  background: rgba(255, 130, 146, 0.14);
+  animation: timer-critical 700ms ease-in-out infinite alternate;
+}
+
+.hud-timer.critical strong {
+  color: #ff9aa5;
+}
+
+@keyframes timer-critical {
+  to { box-shadow: 0 0 14px rgba(255, 130, 146, 0.38); }
+}
+
 @keyframes score-award {
   0%, 100% { transform: scale(1); border-color: rgba(88, 232, 224, 0.55); }
   45% { transform: scale(1.12); border-color: #67e6a6; box-shadow: 0 0 18px rgba(103, 230, 166, 0.35); }

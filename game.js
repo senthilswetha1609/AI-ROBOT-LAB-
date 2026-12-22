@@ -644,6 +644,53 @@ const playerScoreElement = document.getElementById("player-score");
 const hudScore = document.querySelector(".hud-score");
 const levelProgress = document.getElementById("level-progress");
 const levelProgressBar = document.getElementById("level-progress-bar");
+const timerValue = document.getElementById("timer-value");
+const levelTimer = document.getElementById("level-timer");
+
+const levelDurations = { 1: 180, 2: 150, 3: 120, 4: 100, 5: 90 };
+let remainingSeconds = levelDurations[1];
+let timerInterval = null;
+let attemptEnded = false;
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function updateTimerDisplay() {
+  timerValue.textContent = formatTime(remainingSeconds);
+  levelTimer.classList.toggle("warning", remainingSeconds <= 30 && remainingSeconds > 10);
+  levelTimer.classList.toggle("critical", remainingSeconds <= 10);
+}
+
+function endTimedAttempt() {
+  if (attemptEnded) return;
+  attemptEnded = true;
+  clearInterval(timerInterval);
+  timerInterval = null;
+  remainingSeconds = 0;
+  updateTimerDisplay();
+  taskFeedback.textContent = "TIME EXPIRED — level attempt ended.";
+  taskFeedback.className = "error";
+  submitAnswer.disabled = true;
+  taskOptions.querySelectorAll("button").forEach((option) => { option.disabled = true; });
+  triggerRobotReaction(false);
+}
+
+function startLevelTimer(level) {
+  clearInterval(timerInterval);
+  remainingSeconds = levelDurations[level] || levelDurations[1];
+  attemptEnded = false;
+  submitAnswer.disabled = false;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    if (!running || document.hidden) return;
+    remainingSeconds -= 1;
+    updateTimerDisplay();
+    if (remainingSeconds <= 0) endTimedAttempt();
+  }, 1000);
+}
 
 function updateLevelProgress() {
   levelProgress.textContent = `${levelCorrectAnswers} / ${levelRequiredCorrectAnswers} correct`;
@@ -708,6 +755,7 @@ function switchLevel(level) {
   });
   updateLevelProgress();
   renderConceptTask();
+  startLevelTimer(level);
 }
 
 function updateScore(points) {
@@ -752,6 +800,7 @@ function renderConceptTask() {
 }
 
 submitAnswer.addEventListener("click", () => {
+  if (attemptEnded) return;
   if (!taskSubmitted) {
     if (selectedTaskAnswers.size === 0) {
       taskFeedback.textContent = "Choose at least one concept before submitting.";
@@ -796,6 +845,8 @@ submitAnswer.addEventListener("click", () => {
           (activeLevel === 1 ? "Easy" : activeLevel === 2 ? "Advanced" : activeLevel === 3 ? "Expert" : activeLevel === 4 ? "Master" : "Final") +
           " AI training objectives achieved.";
         submitAnswer.textContent = "LEVEL COMPLETE";
+        clearInterval(timerInterval);
+        timerInterval = null;
         if (activeLevel < 5 && highestUnlockedLevel === activeLevel) {
           highestUnlockedLevel = activeLevel + 1;
           saveHighestUnlockedLevel();
@@ -824,6 +875,8 @@ submitAnswer.addEventListener("click", () => {
 document.querySelectorAll(".level-button").forEach((button) => {
   button.addEventListener("click", () => switchLevel(Number(button.dataset.level)));
 });
+
+startLevelTimer(1);
 
 function triggerRobotReaction(correct) {
   robotReaction = correct ? "correct" : "incorrect";
