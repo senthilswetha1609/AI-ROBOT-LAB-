@@ -338,7 +338,7 @@ button, a { font: inherit; }
 
 .level-selector {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   border-bottom: 1px solid var(--line);
 }
 
@@ -387,6 +387,15 @@ button, a { font: inherit; }
 
 .laboratory-challenges span.complete i {
   color: #67e6a6;
+}
+
+.level-3-challenges {
+  border-color: #76518d;
+  background: rgba(117, 81, 141, 0.08);
+}
+
+.level-3-challenges strong {
+  color: #d69cff;
 }
 
 .concept-task-heading p {

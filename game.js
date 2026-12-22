@@ -14,6 +14,11 @@ let lastTime = performance.now();
 let isMoving = false;
 let robotReaction = "idle";
 let reactionUntil = 0;
+const laboratoryObstacles = [
+  { x: 0.18, y: 0.32, width: 34, height: 14, speed: 58, axis: "x", phase: 0 },
+  { x: 0.72, y: 0.68, width: 14, height: 34, speed: 48, axis: "y", phase: 1.8 },
+  { x: 0.48, y: 0.18, width: 38, height: 12, speed: 42, axis: "x", phase: 3.2 },
+];
 
 function constrainRobot(bounds) {
   const minX = 3;
@@ -69,6 +74,28 @@ function draw(time = performance.now()) {
     context.moveTo(0, y);
     context.lineTo(bounds.width, y);
     context.stroke();
+  }
+
+  if (typeof activeLevel !== "undefined" && activeLevel === 3) {
+    laboratoryObstacles.forEach((obstacle) => {
+      const baseX = obstacle.x * bounds.width;
+      const baseY = obstacle.y * bounds.height;
+      let x = baseX;
+      let y = baseY;
+      if (obstacle.axis === "x") x += Math.sin(time / 1000 * obstacle.speed / 25 + obstacle.phase) * bounds.width * 0.12;
+      if (obstacle.axis === "y") y += Math.sin(time / 1000 * obstacle.speed / 25 + obstacle.phase) * bounds.height * 0.16;
+      obstacle.drawX = x;
+      obstacle.drawY = y;
+
+      context.save();
+      context.shadowColor = "#d69cff";
+      context.shadowBlur = 14;
+      context.fillStyle = "#b85fff";
+      context.fillRect(x - obstacle.width / 2, y - obstacle.height / 2, obstacle.width, obstacle.height);
+      context.fillStyle = "#f1d7ff";
+      context.fillRect(x - obstacle.width / 2 + 4, y - obstacle.height / 2 + 4, 5, 5);
+      context.restore();
+    });
   }
 
   const idleBob = isMoving ? 0 : Math.sin(time / 420) * 2;
@@ -184,6 +211,22 @@ function update(delta) {
   robot.y += y * robot.speed * delta;
   constrainRobot(bounds);
   updatePosition();
+  if (typeof activeLevel !== "undefined" && activeLevel === 3) {
+    const robotCenterX = robot.x + robot.width / 2;
+    const robotCenterY = robot.y + robot.height / 2;
+    laboratoryObstacles.forEach((obstacle) => {
+      if (obstacle.drawX === undefined) return;
+      const hit =
+        Math.abs(robotCenterX - obstacle.drawX) < (robot.width + obstacle.width) / 2 &&
+        Math.abs(robotCenterY - obstacle.drawY) < (robot.height + obstacle.height) / 2;
+      if (hit) {
+        robot.x = bounds.width / 2 - robot.width / 2;
+        robot.y = bounds.height / 2 - robot.height / 2;
+        constrainRobot(bounds);
+        updatePosition();
+      }
+    });
+  }
 }
 
 function frame(time) {
@@ -386,6 +429,45 @@ const levelTwoTasks = [
   },
 ];
 
+const levelThreeTasks = [
+  {
+    category: "REINFORCEMENT LEARNING",
+    question: "Which concepts define an RL learning step?",
+    options: ["State and action", "Random wallpaper", "Reward and transition", "Unrelated labels"],
+    correct: [0, 2],
+  },
+  {
+    category: "GENERALIZATION",
+    question: "Which evidence best indicates healthy generalization?",
+    options: ["Strong unseen-data performance", "Perfect training memorization", "Low validation gap", "Ignoring edge cases"],
+    correct: [0, 2],
+  },
+  {
+    category: "DATA DISTRIBUTION",
+    question: "What should be checked when a model is deployed?",
+    options: ["Training-serving distribution shift", "Only the UI font", "Drift and confidence", "Hardware price"],
+    correct: [0, 2],
+  },
+  {
+    category: "MLOPS",
+    question: "Which practices support reliable model operations?",
+    options: ["Versioned artifacts", "Undocumented overrides", "Monitoring and rollback", "No performance logs"],
+    correct: [0, 2],
+  },
+  {
+    category: "MODEL EXPLAINABILITY",
+    question: "Which methods help explain model behavior?",
+    options: ["Feature attribution", "Deleting audit logs", "Counterfactual examples", "Guaranteed certainty"],
+    correct: [0, 2],
+  },
+  {
+    category: "ADVERSARIAL AI",
+    question: "How should a safety-critical AI handle adversarial inputs?",
+    options: ["Threat testing", "Blind trust", "Input validation and fallback", "Unlimited access"],
+    correct: [0, 2],
+  },
+];
+
 let activeLevel = 1;
 let conceptTasksActive = conceptTasks;
 
@@ -415,7 +497,7 @@ function updateLevelProgress() {
 
 function switchLevel(level) {
   activeLevel = level;
-  conceptTasksActive = level === 1 ? conceptTasks : levelTwoTasks;
+  conceptTasksActive = level === 1 ? conceptTasks : level === 2 ? levelTwoTasks : levelThreeTasks;
   levelRequiredCorrectAnswers = conceptTasksActive.length;
   currentTaskIndex = 0;
   levelCorrectAnswers = 0;
@@ -425,13 +507,15 @@ function switchLevel(level) {
   });
   document.getElementByById("level-2-challenges").hidden = level !== 2;
 
+  document.getElementById("level-3-challenges").hidden = level !== 3;
+
   const heading = document.querySelector(".concept-task-heading");
   heading.querySelector("p").textContent =
-    level === 1 ? "LEVEL 1 // EASY AI TRAINING" : "LEVEL 2 // ADVANCED AI TRAINING";
+    level === 1 ? "LEVEL 1 // EASY AI TRAINING" : level === 2 ? "LEVEL 2 // ADVANCED AI TRAINING" : "LEVEL 3 // EXPERT AI TRAINING";
   heading.querySelector("h3").textContent =
-    level === 1 ? "AI Basics Challenge" : "Advanced AI Systems Challenge";
+    level === 1 ? "AI Basics Challenge" : level === 2 ? "Advanced AI Systems Challenge" : "Expert AI Operations Challenge";
   document.querySelector(".level-objective strong").textContent =
-    level === 1 ? "Complete the AI basics tasks" : "Complete advanced tasks and laboratory challenges";
+    level === 1 ? "Complete the AI basics tasks" : level === 2 ? "Complete advanced tasks and laboratory challenges" : "Complete expert tasks while avoiding moving obstacles";
   ["challenge-sensor", "challenge-data", "challenge-model"].forEach((id) => {
     const challenge = document.getElementById(id);
     if (challenge) {
@@ -524,7 +608,10 @@ submitAnswer.addEventListener("click", () => {
         }
       }
       if (levelCorrectAnswers >= levelRequiredCorrectAnswers) {
-        taskFeedback.textContent = `LEVEL ${activeLevel} COMPLETE! ${activeLevel === 1 ? "Easy" : "Advanced"} AI training objectives achieved.`;
+        taskFeedback.textContent =
+          `LEVEL ${activeLevel} COMPLETE! ` +
+          (activeLevel === 1 ? "Easy" : activeLevel === 2 ? "Advanced" : "Expert") +
+          " AI training objectives achieved.";
         submitAnswer.textContent = "LEVEL COMPLETE";
       }
     } else {
