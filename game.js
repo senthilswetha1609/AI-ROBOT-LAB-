@@ -13,14 +13,22 @@ let running = true;
 let lastTime = performance.now();
 let isMoving = false;
 
+function constrainRobot(bounds) {
+  const minX = 3;
+  const maxX = Math.max(minX, bounds.width - 61);
+  const minY = 7;
+  const maxY = Math.max(minY, bounds.height - 63);
+  robot.x = Math.max(minX, Math.min(maxX, robot.x));
+  robot.y = Math.max(minY, Math.min(maxY, robot.y));
+}
+
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   canvas.width = Math.round(bounds.width * ratio);
   canvas.height = Math.round(bounds.height * ratio);
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  robot.x = Math.max(0, Math.min(bounds.width - robot.width, robot.x));
-  robot.y = Math.max(7, Math.min(bounds.height - robot.height, robot.y));
+  constrainRobot(bounds);
   draw();
 }
 
@@ -28,6 +36,7 @@ function resetRobot() {
   const bounds = canvas.getBoundingClientRect();
   robot.x = bounds.width / 2 - robot.width / 2;
   robot.y = bounds.height / 2 - robot.height / 2;
+  constrainRobot(bounds);
   updatePosition();
   draw();
 }
@@ -140,10 +149,6 @@ function draw(time = performance.now()) {
   context.quadraticCurveTo(30 + gait * 0.25, -18, 31 + gait * 0.55, -8);
   context.stroke();
 
-  context.fillStyle = "rgba(154,255,245,.9)";
-  context.font = "7px monospace";
-  context.textAlign = "center";
-  context.fillText("RX-07", 0, 15);
   context.restore();
 }
 
@@ -159,8 +164,7 @@ function update(delta) {
   isMoving = running && (x !== 0 || y !== 0);
   robot.x += x * robot.speed * delta;
   robot.y += y * robot.speed * delta;
-  robot.x = Math.max(0, Math.min(bounds.width - robot.width, robot.x));
-  robot.y = Math.max(7, Math.min(bounds.height - robot.height, robot.y));
+  constrainRobot(bounds);
   updatePosition();
 }
 
