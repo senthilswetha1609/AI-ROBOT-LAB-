@@ -5,21 +5,119 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="A basic 2D AI Robot Lab game development starter."
+      content="AI Robot Lab: a futuristic 2D robot training game."
     />
     <title>AI Robot Lab</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="app-shell">
+    <main id="title-screen" class="title-screen">
+      <div class="lab-grid" aria-hidden="true"></div>
+      <div class="scan-line" aria-hidden="true"></div>
+
+      <nav class="title-nav" aria-label="Main navigation">
+        <div class="lab-brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>AI ROBOT LAB</span>
+        </div>
+        <span class="system-online"><i></i> SYSTEM ONLINE</span>
+      </nav>
+
+      <section class="title-content">
+        <div class="hero-copy">
+          <p class="mission-tag">TRAINING PROGRAM // UNIT 07</p>
+          <h1>AI <span>ROBOT</span><br />LAB</h1>
+          <p class="hero-description">
+            Enter the autonomous training chamber. Navigate the test grid,
+            master movement controls, and prepare your unit for deployment.
+          </p>
+
+          <div class="title-actions">
+            <button id="title-start-button" class="primary-button" type="button">
+              <span>START GAME</span>
+              <span aria-hidden="true">›</span>
+            </button>
+            <button id="instructions-button" class="outline-button" type="button">
+              GAME INSTRUCTIONS
+            </button>
+          </div>
+        </div>
+
+        <div class="robot-display" aria-hidden="true">
+          <div class="display-ring ring-outer"></div>
+          <div class="display-ring ring-inner"></div>
+          <div class="robot-hologram">
+            <div class="hologram-head">
+              <i></i><i></i>
+            </div>
+            <div class="hologram-neck"></div>
+            <div class="hologram-body">
+              <span class="core"></span>
+            </div>
+            <div class="hologram-arm arm-left"></div>
+            <div class="hologram-arm arm-right"></div>
+          </div>
+          <div class="display-platform"></div>
+          <p>UNIT 07 <strong>READY</strong></p>
+        </div>
+      </section>
+
+      <footer class="title-footer">
+        <span>LABORATORY NODE 04</span>
+        <span>SIMULATION ENVIRONMENT</span>
+      </footer>
+    </main>
+
+    <dialog id="instructions-dialog" class="instructions-dialog">
+      <div class="dialog-header">
+        <div>
+          <p>OPERATIONS MANUAL</p>
+          <h2>Game Instructions</h2>
+        </div>
+        <button id="close-instructions" class="icon-button" type="button" aria-label="Close instructions">
+          ×
+        </button>
+      </div>
+      <ol class="instruction-list">
+        <li>
+          <span>01</span>
+          <div>
+            <strong>Start the simulation</strong>
+            <p>Select “Start Game” to enter the training chamber.</p>
+          </div>
+        </li>
+        <li>
+          <span>02</span>
+          <div>
+            <strong>Move the robot</strong>
+            <p>Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys.</p>
+          </div>
+        </li>
+        <li>
+          <span>03</span>
+          <div>
+            <strong>Control the session</strong>
+            <p>Use Pause/Start to stop or continue, and Reset to return to the center.</p>
+          </div>
+        </li>
+      </ol>
+      <button id="dialog-start-button" class="primary-button dialog-start" type="button">
+        <span>ENTER LAB</span><span aria-hidden="true">›</span>
+      </button>
+    </dialog>
+
+    <main id="game-screen" class="game-screen" hidden>
       <header class="game-header">
         <div>
-          <p class="eyebrow">AI Robot Lab</p>
-          <h1>2D Training Arena</h1>
+          <p class="eyebrow">AI Robot Lab // Chamber 04</p>
+          <h1>Training Arena</h1>
         </div>
-        <div class="status" aria-live="polite">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="game-status">Ready</span>
+        <div class="game-header-actions">
+          <div class="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="game-status">Ready</span>
+          </div>
+          <button id="back-button" class="outline-button compact" type="button">TITLE SCREEN</button>
         </div>
       </header>
 
@@ -33,29 +131,17 @@
         <aside class="control-panel">
           <h2>Controls</h2>
           <div class="key-grid" aria-label="Keyboard controls">
-            <span></span>
-            <kbd>W</kbd>
-            <span></span>
-            <kbd>A</kbd>
-            <kbd>S</kbd>
-            <kbd>D</kbd>
+            <span></span><kbd>W</kbd><span></span>
+            <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
           </div>
           <p>Move with <strong>WASD</strong> or <strong>arrow keys</strong>.</p>
-
           <div class="actions">
-            <button id="start-button" type="button">Start</button>
+            <button id="start-button" type="button">Pause</button>
             <button id="reset-button" type="button" class="secondary">Reset</button>
           </div>
-
           <dl class="stats">
-            <div>
-              <dt>Robot X</dt>
-              <dd id="robot-x">0</dd>
-            </div>
-            <div>
-              <dt>Robot Y</dt>
-              <dd id="robot-y">0</dd>
-            </div>
+            <div><dt>Robot X</dt><dd id="robot-x">0</dd></div>
+            <div><dt>Robot Y</dt><dd id="robot-y">0</dd></div>
           </dl>
         </aside>
       </section>

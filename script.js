@@ -7,6 +7,14 @@ const startButton = document.getElementById("start-button");
 const resetButton = document.getElementById("reset-button");
 const robotXElement = document.getElementById("robot-x");
 const robotYElement = document.getElementById("robot-y");
+const titleScreen = document.getElementById("title-screen");
+const gameScreen = document.getElementById("game-screen");
+const titleStartButton = document.getElementById("title-start-button");
+const instructionsButton = document.getElementById("instructions-button");
+const instructionsDialog = document.getElementById("instructions-dialog");
+const closeInstructionsButton = document.getElementById("close-instructions");
+const dialogStartButton = document.getElementById("dialog-start-button");
+const backButton = document.getElementById("back-button");
 
 const keys = new Set();
 const robot = {
@@ -175,5 +183,46 @@ resetButton.addEventListener("click", () => {
   statusElement.textContent = "Ready";
 });
 
-resizeCanvas();
-resetRobot();
+function showGame() {
+  if (instructionsDialog.open) instructionsDialog.close();
+  titleScreen.hidden = true;
+  gameScreen.hidden = false;
+  requestAnimationFrame(() => {
+    resizeCanvas();
+    resetRobot();
+    setRunning(true);
+  });
+}
+
+function showTitle() {
+  setRunning(false);
+  keys.clear();
+  gameScreen.hidden = true;
+  titleScreen.hidden = false;
+  statusElement.textContent = "Ready";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+titleStartButton.addEventListener("click", showGame);
+dialogStartButton.addEventListener("click", showGame);
+backButton.addEventListener("click", showTitle);
+
+instructionsButton.addEventListener("click", () => {
+  if (typeof instructionsDialog.showModal === "function") {
+    instructionsDialog.showModal();
+  } else {
+    instructionsDialog.setAttribute("open", "");
+  }
+});
+
+closeInstructionsButton.addEventListener("click", () => {
+  if (typeof instructionsDialog.close === "function") {
+    instructionsDialog.close();
+  } else {
+    instructionsDialog.removeAttribute("open");
+  }
+});
+
+instructionsDialog.addEventListener("click", (event) => {
+  if (event.target === instructionsDialog) instructionsDialog.close();
+});
