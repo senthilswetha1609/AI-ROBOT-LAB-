@@ -6,8 +6,8 @@
   --border: #293958;
   --text: #edf7ff;
   --muted: #91a1ba;
-  --cyan: #58e8e0;
-  --cyan-bright: #91fff5;
+  --cyan: #63f5df;
+  --cyan-bright: #b4fff3;
   --cyan-dark: #17999a;
 }
 
@@ -22,7 +22,22 @@ body {
   font-family: Inter, "Segoe UI", sans-serif;
 }
 
-button { font: inherit; }
+button { font: inherit; transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease; }
+button:not(:disabled):hover { transform: translateY(-2px); }
+button:not(:disabled):active { transform: translateY(0) scale(.98); }
+
+button:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 .title-screen {
   position: relative;

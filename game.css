@@ -1,13 +1,14 @@
 :root {
   color-scheme: dark;
-  --bg: #050914;
-  --panel: #0b1324;
-  --panel-2: #101b31;
-  --line: #263958;
+  --bg: #040817;
+  --panel: #0b1428;
+  --panel-2: #111e38;
+  --line: #29456a;
   --text: #eef7ff;
   --muted: #8495af;
-  --cyan: #58e8e0;
-  --cyan-bright: #9afff5;
+  --cyan: #63f5df;
+  --cyan-bright: #b4fff3;
+  --violet: #9b87ff;
 }
 
 * { box-sizing: border-box; }
@@ -18,13 +19,46 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   background:
-    radial-gradient(circle at 52% 45%, rgba(52, 197, 198, 0.09), transparent 32%),
+    radial-gradient(circle at 72% 18%, rgba(155, 135, 255, 0.12), transparent 28rem),
+    radial-gradient(circle at 52% 58%, rgba(99, 245, 223, 0.09), transparent 34rem),
     var(--bg);
   color: var(--text);
   font-family: Inter, "Segoe UI", sans-serif;
 }
 
 button, a { font: inherit; }
+
+button {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+
+button:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+button:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 .lab { min-height: 100vh; }
 
@@ -35,7 +69,9 @@ button, a { font: inherit; }
   justify-content: space-between;
   padding: 0 28px;
   border-bottom: 1px solid rgba(88, 232, 224, 0.18);
-  background: rgba(5, 9, 20, 0.96);
+  background: rgba(5, 9, 20, 0.92);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
 }
 
 .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.16em; }
@@ -220,6 +256,12 @@ button, a { font: inherit; }
 }
 
 .workspace { display: grid; grid-template-columns: 170px minmax(550px, 1fr) 230px; min-height: calc(100vh - 68px); }
+.left-rail, .right-rail {
+  background:
+    linear-gradient(180deg, rgba(99, 245, 223, 0.025), transparent 20rem),
+    rgba(8, 14, 28, 0.94);
+  backdrop-filter: blur(12px);
+}
 .left-rail, .right-rail { background: rgba(8, 14, 28, 0.92); }
 .left-rail { border-right: 1px solid var(--line); padding-top: 28px; }
 .right-rail { border-left: 1px solid var(--line); }
@@ -246,8 +288,13 @@ button, a { font: inherit; }
 .stage-header p { margin: 0 0 3px; color: var(--cyan); font: 0.58rem monospace; letter-spacing: 0.18em; }
 .stage-header h1 { margin: 0; font-family: "Arial Narrow", sans-serif; font-size: 1.45rem; letter-spacing: 0.05em; }
 .stage-header h1 strong { color: var(--cyan); }
-.stage-actions { display: flex; gap: 8px; }
+.stage-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .stage-actions button { height: 34px; border: 1px solid #3d5072; background: #0d182b; color: var(--text); padding: 0 12px; font: 0.58rem monospace; letter-spacing: 0.08em; cursor: pointer; }
+.stage-actions button:not(:disabled):hover {
+  border-color: var(--cyan);
+  background: rgba(99, 245, 223, 0.11);
+  box-shadow: 0 0 16px rgba(99, 245, 223, 0.16);
+}
 .stage-actions #pause-button { border-color: var(--cyan-dark, #2baaa5); }
 
 .pause-controls {
@@ -923,4 +970,158 @@ button, a { font: inherit; }
   .task-feedback-row { align-items: stretch; flex-direction: column; }
   .level-objective { grid-template-columns: 1fr; }
   .laboratory-challenges { grid-template-columns: 1fr; }
+}
+
+.lab-room {
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 70px rgba(0, 0, 0, 0.72),
+    0 20px 60px rgba(0, 0, 0, 0.38),
+    0 0 0 1px rgba(99, 245, 223, 0.08);
+}
+
+.training-station,
+.concept-task {
+  border-radius: 5px;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.24);
+}
+
+.station-option,
+.task-option,
+.module,
+.system-toggle,
+.interactive-panel,
+.station-action,
+.submit-answer {
+  backdrop-filter: blur(8px);
+}
+
+.station-option,
+.task-option {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.station-option:hover,
+.task-option:hover {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22), inset 0 0 18px rgba(99, 245, 223, 0.05);
+}
+
+.station-action,
+.submit-answer,
+.completion-actions button {
+  box-shadow: 0 0 18px rgba(99, 245, 223, 0.12);
+}
+
+.level-selector {
+  grid-template-columns: repeat(5, minmax(118px, 1fr));
+  overflow-x: auto;
+}
+
+.level-button {
+  white-space: nowrap;
+}
+
+.level-button:not(.locked):hover {
+  color: var(--cyan-bright);
+  background: rgba(99, 245, 223, 0.1);
+}
+
+.level-button.active {
+  background: linear-gradient(180deg, rgba(99, 245, 223, 0.16), rgba(99, 245, 223, 0.07));
+  box-shadow: inset 0 -2px 0 var(--cyan), 0 0 18px rgba(99, 245, 223, 0.08);
+}
+
+@media (max-width: 1180px) {
+  .workspace {
+    grid-template-columns: 82px minmax(0, 1fr) 210px;
+  }
+
+  .module {
+    font-size: 0;
+    text-align: center;
+  }
+
+  .module span {
+    font-size: 0.62rem;
+  }
+
+  .stage-header {
+    align-items: flex-start;
+  }
+
+  .stage-actions {
+    max-width: 620px;
+  }
+}
+
+@media (max-width: 980px) {
+  .workspace {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+
+  .right-rail {
+    grid-column: 1 / -1;
+  }
+
+  .stage-header {
+    display: grid;
+    gap: 12px;
+  }
+
+  .stage-actions {
+    justify-content: flex-start;
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    height: 58px;
+  }
+
+  .brand small {
+    display: none;
+  }
+
+  .stage-header h1 {
+    font-size: 1.2rem;
+  }
+
+  .stage-actions {
+    width: 100%;
+  }
+
+  .stage-actions > *,
+  .pause-controls,
+  .sound-controls {
+    max-width: 100%;
+  }
+
+  .hud-score,
+  .hud-timer {
+    flex: 1 1 96px;
+  }
+
+  .pause-controls,
+  .sound-controls {
+    flex-wrap: nowrap;
+  }
+
+  .lab-room {
+    min-height: 360px;
+  }
+
+  .floor-zone {
+    left: 5%;
+    right: 5%;
+  }
+
+  .completion-card {
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
 }
